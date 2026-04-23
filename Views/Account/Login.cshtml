@@ -14,76 +14,100 @@
     <link rel="stylesheet" href="~/tema/assets/css/app.min.css" type="text/css">
 
     <style>
+        /* Safe Area Desteği */
+        :root {
+            --safe-area-inset-top: env(safe-area-inset-top, 0px);
+            --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
         body.form-membership {
-            background: radial-gradient(circle at 0% 0%, #1e293b 0%, #0f172a 100%) !important;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e293b 100%) !important;
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            font-family: 'Inter', -apple-system, sans-serif;
+            font-family: 'Inter', -apple-system, -apple-system BlinkMacSystemFont, sans-serif;
+            padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom) var(--safe-area-inset-left);
         }
 
         .form-wrapper {
             width: 100%;
             max-width: 420px;
             background: rgba(255, 255, 255, 1);
-            padding: 45px;
-            border-radius: 20px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 40px 35px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            margin: 20px;
         }
 
         #logo {
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             text-align: center;
+        }
+
+        #logo img {
+            height: 40px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
         }
 
         h5 {
             color: #1e293b;
-            font-weight: 800;
+            font-weight: 700;
             margin-bottom: 25px;
             text-align: center;
-            letter-spacing: -0.5px;
-            font-size: 1.3rem;
+            letter-spacing: -0.3px;
+            font-size: 1.25rem;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .form-control {
-            height: 50px;
-            border-radius: 12px;
+            height: 54px;
+            border-radius: 14px;
             background: #f8fafc;
-            border: 1.5px solid #e2e8f0;
-            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            padding: 12px 18px;
             transition: all 0.3s ease;
+            font-size: 16px; /* iOS'ta zoom engellemek için */
         }
 
         .form-control:focus {
             background: #fff;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            border-color: #3699ff;
+            box-shadow: 0 0 0 4px rgba(54, 153, 255, 0.15);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
         }
 
         .btn-primary {
-            background: #3b82f6 !important;
+            background: linear-gradient(135deg, #3699ff 0%, #187ada 100%) !important;
             border: none !important;
-            height: 52px;
-            border-radius: 12px;
-            font-weight: 700;
+            height: 54px;
+            border-radius: 14px;
+            font-weight: 600;
             font-size: 1rem;
             color: white !important;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            margin-top: 10px;
+            margin-top: 15px;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 4px 15px rgba(54, 153, 255, 0.35);
         }
 
         .btn-primary:hover {
-            background: #2563eb !important;
             transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 25px rgba(54, 153, 255, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0) scale(0.98);
         }
 
         .custom-control-label {
@@ -93,8 +117,30 @@
         }
 
         hr {
-            margin: 25px 0;
+            margin: 20px 0;
             border-top: 1px solid #f1f5f9;
+        }
+
+        /* Mobilde İyileştirmeler */
+        @@media (max-width: 480px) {
+            .form-wrapper {
+                padding: 30px 25px;
+                margin: 15px;
+                border-radius: 20px;
+            }
+            
+            h5 {
+                font-size: 1.15rem;
+            }
+            
+            .form-control {
+                height: 52px;
+                font-size: 16px; /* iOS zoom engelleme */
+            }
+            
+            .btn-primary {
+                height: 52px;
+            }
         }
     </style>
 </head>
