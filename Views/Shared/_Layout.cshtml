@@ -1,0 +1,438 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <title>Aykasoft Web Portal</title>
+    
+    <link rel="shortcut icon" href="~/tema/assets/media/image/favicon.png" />
+    <link rel="stylesheet" href="~/tema/vendors/bundle.css" type="text/css">
+    <link rel="stylesheet" href="~/tema/vendors/prism/prism.css" type="text/css">
+    <link rel="stylesheet" href="~/tema/assets/css/app.min.css" type="text/css">
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+    <style>
+        /* ================================================
+           MOBİL APP DENEYİMİ - iOS/Android Native App Tarzı
+           ================================================ */
+
+        /* Safe Area Desteği (iPhone X ve üzeri notch) */
+        :root {
+            --safe-area-inset-top: env(safe-area-inset-top, 0px);
+            --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-area-inset-left: env(safe-area-inset-left, 0px);
+            --safe-area-inset-right: env(safe-area-inset-right, 0px);
+        }
+
+        /* BEYAZ EKRAN ENGELLEYİCİ */
+        .preloader { display: none !important; }
+        body { 
+            background-color: #f4f7fa !important; 
+            opacity: 1 !important; 
+            visibility: visible !important;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* HEADER AYARLARI - Status Bar Desteği */
+        .header { 
+            display: flex !important; 
+            background: linear-gradient(135deg, #3699ff 0%, #187ada 100%) !important; 
+            border-bottom: none;
+            height: 65px;
+            padding-top: var(--safe-area-inset-top);
+        }
+        
+        /* Header içerik beyaz renk */
+        .header .header-left .header-logo a img,
+        .header .header-body .navbar-nav .nav-link {
+            filter: brightness(0) invert(1);
+        }
+        .header .header-body-right .navbar-nav .nav-link {
+            color: white !important;
+        }
+        .header .header-body-right .navbar-nav .nav-link span {
+            color: white !important;
+        }
+        .header .header-body-left {
+            border-left: 1px solid rgba(255,255,255,0.3);
+            padding-left: 15px;
+        }
+        
+        /* Avatar beyaz border */
+        .header .avatar img {
+            border: 2px solid rgba(255,255,255,0.8) !important;
+        }
+
+        /* MOBİL HEADER (Geri Tuşu ve Profil İçin) - Modern App Tarzı */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(60px + var(--safe-area-inset-top));
+            padding-top: var(--safe-area-inset-top);
+            background: linear-gradient(135deg, #3699ff 0%, #187ada 100%);
+            z-index: 10000;
+            border-bottom: none;
+            align-items: center;
+            justify-content: space-between;
+            padding-left: max(var(--safe-area-inset-left), 15px);
+            padding-right: max(var(--safe-area-inset-right), 15px);
+            box-shadow: 0 4px 20px rgba(54, 153, 255, 0.4);
+        }
+
+        .header-logo-img { height: 35px; filter: brightness(0) invert(1); }
+
+        /* GERİ TUŞU - Dokunmatik dostu */
+        .back-btn { 
+            font-size: 24px; 
+            color: white; 
+            text-decoration: none !important; 
+            width: 44px;
+            height: 44px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .back-btn:active {
+            background: rgba(255,255,255,0.3);
+            transform: scale(0.95);
+        }
+
+        /* KULLANICI AVATAR */
+        .user-avatar-link { 
+            display: flex; 
+            align-items: center; 
+            text-decoration: none !important; 
+            color: #333; 
+            width: 44px;
+            height: 44px;
+            justify-content: center;
+        }
+        .avatar-img { 
+            width: 38px; 
+            height: 38px; 
+            border-radius: 50%; 
+            border: 3px solid rgba(255,255,255,0.9); 
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* MOBİL LOGO - Beyaz */
+        .mobile-header .header-logo-img {
+            filter: brightness(0) invert(1);
+            height: 32px;
+        }
+        .mobile-header a[href="/home/index"] {
+            display: flex;
+            align-items: center;
+        }
+
+        /* ALT MENÜ - Modern Tab Bar (iOS/Android tarzı) */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: calc(65px + var(--safe-area-inset-bottom));
+            padding-bottom: var(--safe-area-inset-bottom);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 10000;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            border-top: 1px solid rgba(0,0,0,0.08);
+        }
+        .mobile-nav a { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            color: #8e8e93; 
+            font-size: 10px; 
+            text-decoration: none !important; 
+            font-weight: 600;
+            width: 60px;
+            height: 50px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mobile-nav a i { 
+            font-size: 24px; 
+            margin-bottom: 4px;
+            transition: transform 0.2s ease;
+        }
+        .mobile-nav a.active { 
+            color: #3699ff;
+            background: rgba(54, 153, 255, 0.1);
+        }
+        .mobile-nav a.active i {
+            transform: scale(1.1);
+        }
+        .mobile-nav a:active {
+            background: rgba(54, 153, 255, 0.15);
+        }
+
+        /* HIZLI EYLEM BUTONU (FAB) - Modern Touch */
+        .mobile-nav a.fab-btn {
+            position: relative;
+            margin-top: -25px;
+        }
+        .mobile-nav a.fab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #3699ff 0%, #187ada 100%);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(54, 153, 255, 0.5);
+        }
+        .mobile-nav a.fab-btn i {
+            position: relative;
+            z-index: 1;
+            color: white !important;
+            font-size: 28px;
+            margin-top: 14px;
+        }
+        .mobile-nav a.fab-btn:active::before {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        /* RESPONSIVE AYARLAR - Mobil App Deneyimi */
+        @@media (max-width: 991px) {
+            .horizontal-navigation, .header, .sidebar-group { display: none !important; }
+            .mobile-header { display: flex; }
+            .mobile-nav { display: flex; }
+            
+            body { 
+                padding-top: 0 !important; 
+                padding-bottom: 0 !important; 
+            }
+            
+            .content-wrapper, .content-body, .content { 
+                display: block !important; 
+                width: 100% !important; 
+                padding: 0 !important; 
+                margin: 0 !important; 
+            }
+            
+            /* İçerik alanı mobil padding */
+            .content-wrapper {
+                padding-top: calc(60px + var(--safe-area-inset-top)) !important;
+                padding-bottom: calc(70px + var(--safe-area-inset-bottom)) !important;
+                min-height: 100vh;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .content {
+                padding: 15px !important;
+            }
+        }
+
+        /* MOBİLDE KART TASARIMI - iOS Card Style */
+        @@media (max-width: 991px) {
+            .card, .card-body {
+                border-radius: 16px;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+                margin-bottom: 12px;
+            }
+            
+            /* Butonlar - Touch Friendly */
+            .btn {
+                border-radius: 12px;
+                padding: 12px 24px;
+                font-weight: 600;
+                min-height: 48px;
+                -webkit-tap-highlight-color: transparent;
+            }
+            
+            /* Form elemanları */
+            input, select, textarea {
+                border-radius: 12px !important;
+                padding: 14px 16px !important;
+                min-height: 48px;
+                font-size: 16px; /* iOS'ta zoom engellemek için */
+            }
+            
+            /* Tablo düzenlemeleri */
+            table {
+                font-size: 14px;
+            }
+            table th, table td {
+                padding: 12px 8px;
+            }
+            
+            /* Linkler - Touch Target */
+            a {
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+            }
+        }
+
+        /* Smooth Scrolling */
+        * {
+            scroll-behavior: smooth;
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .loading::after {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            margin: -20px 0 0 -20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3699ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 9999;
+        }
+        @@keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-group">
+        <div class="sidebar" id="user-menu">
+            <div class="py-4 text-center">
+                <figure class="avatar avatar-lg mb-3 border-0">
+                    <img src="~/tema/assets/media/image/user/women_avatar1.jpg" class="rounded-circle" alt="image">
+                </figure>
+                <h5 class="d-flex align-items-center justify-content-center">Web Portal</h5>
+            </div>
+            <div class="card mb-0 card-body shadow-none">
+                <div class="mb-4">
+                    <div class="list-group list-group-flush"> 
+                        <a href="/account/Logout" class="list-group-item p-l-r-0 text-danger">Güvenli Çıkış!</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header d-print-none">
+        <div class="header-left">
+            <div class="header-logo">
+                <a href="/home/index">
+                    <img src="~/tema/assets/media/image/logo.png" class="header-logo-img" alt="Logo">
+                </a>
+            </div>
+        </div>
+        <div class="header-body">
+            <div class="header-body-left"></div>
+            <div class="header-body-right">
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link" title="User menu" data-sidebar-target="#user-menu">
+                            <span class="mr-2 d-sm-inline d-none">Web Portal</span>
+                            <figure class="avatar avatar-sm">
+                                <img src="~/tema/assets/media/image/user/women_avatar1.jpg" class="rounded-circle" alt="avatar">
+                            </figure>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-header">
+        <a href="javascript:void(0);" onclick="goBack()" id="btnBack" class="back-btn">
+            <i class="fa fa-chevron-left"></i>
+        </a>
+        
+        <a href="/home/index">
+            <img src="~/tema/assets/media/image/logo.png" class="header-logo-img" alt="Logo">
+        </a>
+
+        <a href="#" class="user-avatar-link" data-sidebar-target="#user-menu">
+            <img src="~/tema/assets/media/image/user/women_avatar1.jpg" class="avatar-img" alt="User">
+        </a>
+    </div>
+
+    <div class="horizontal-navigation">
+        <ul>
+            <li><a href="/home"><i class="fa fa-home"></i>&nbsp; Anasayfa</a></li>
+            <li><a href="/carihesap"><i class="fa fa-users"></i>&nbsp; Cariler</a></li>
+            <li><a href="/home/Contact"><i class="fa fa-cubes"></i>&nbsp; Stoklar</a></li>
+        </ul>
+    </div>
+
+    <div class="layout-wrapper">
+        <div class="content-wrapper">
+            <div class="content-body">
+                <div class="content">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-nav">
+        <a href="/home" id="navHome"><i class="fa fa-home"></i><span>AnaSayfa</span></a>
+        <a href="/PerakendeSatis/PerakendeSatis"><i class="fa fa-shopping-cart"></i><span>Satış</span></a>
+        <a href="/carihesap" id="navCariler"><i class="fa fa-users"></i><span>Cariler</span></a>
+        <a href="/home/Contact"><i class="fa fa-cubes"></i><span>Stok</span></a>
+    </div>
+
+    <script src="~/tema/vendors/bundle.js"></script>
+    <script src="~/tema/assets/js/app.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+
+    @RenderSection("scripts", required: false)
+
+    <script>
+        function goBack() {
+            if (document.referrer.indexOf(window.location.host) !== -1) {
+                window.history.back();
+            } else {
+                window.location.href = "/home/index";
+            }
+        }
+
+        $(function () {
+            var path = window.location.pathname.toLowerCase();
+            
+            // Ana sayfa haricinde Geri Tuşunu göster
+            if (path !== "/home" && path !== "/home/index" && path !== "/") {
+                $("#btnBack").show();
+            }
+
+            // Aktif menü işaretleme
+            if (path.indexOf("carihesap") !== -1) $("#navCariler").addClass("active");
+            else if (path.indexOf("home") !== -1 || path === "/") $("#navHome").addClass("active");
+
+            // SignalR
+            var chat = $.connection.sqlhub;
+            if (chat) {
+                chat.client.sendValueToWeb = function (msg) { if (typeof sendValueToWeb === "function") sendValueToWeb(msg); };
+                $.connection.hub.start().done(function () { if (typeof singOK === "function") singOK(); });
+            }
+        });
+    </script>
+</body>
+</html>

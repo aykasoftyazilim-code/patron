@@ -1,0 +1,85 @@
+﻿@{ Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+<style>
+    /* ANA MENÜ - MOBİL APP STİLİ */
+    .app-menu { 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); 
+        gap: 12px; 
+        margin-bottom: 25px; 
+    }
+    .menu-box { 
+        background: #fff; 
+        border-radius: 18px; 
+        padding: 20px 8px; 
+        text-align: center; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+        text-decoration: none !important; 
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        min-height: 90px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .menu-box:active {
+        transform: scale(0.97);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .menu-box i { font-size: 28px; display: block; margin-bottom: 8px; color: #3699ff; }
+    .menu-box span { font-size: 12px; font-weight: 700; color: #333; }
+
+    /* RAPOR KARTLARI - MOBİL STİL */
+    .rapor-card {
+        border-radius: 16px !important;
+        background: linear-gradient(135deg, #3699ff 0%, #187ada 100%) !important;
+        border: none !important;
+        box-shadow: 0 4px 15px rgba(54, 153, 255, 0.3);
+        margin-bottom: 12px;
+    }
+    .rapor-card small { font-size: 11px; opacity: 0.9; font-weight: 500; }
+    .rapor-card h5 { font-size: 18px; font-weight: 700; }
+
+    /* MOBİLDE İYİLEŞTİRMELER */
+    @@media (max-width: 991px) {
+        .app-menu { gap: 10px; }
+        .menu-box { padding: 16px 8px; min-height: 85px; }
+        .menu-box i { font-size: 24px; }
+        .menu-box span { font-size: 11px; }
+        .rapor-card { border-radius: 14px !important; }
+        .col-6 { padding-left: 8px; padding-right: 8px; }
+    }
+</style>
+
+<div class="app-menu">
+    <a href="/PerakendeSatis/PerakendeSatis" class="menu-box"><i class="fa fa-shopping-cart"></i><span>Satış</span></a>
+    <a href="/carihesap" class="menu-box"><i class="fa fa-users"></i><span>Cariler</span></a>
+    <a href="/home/Contact" class="menu-box"><i class="fa fa-cubes"></i><span>Stoklar</span></a>
+    <a href="/stokkarti/HizliStokKartiDuzenle" class="menu-box"><i class="fa fa-tags"></i><span>Fiyat</span></a>
+    <a href="/Rapor/GunSonu" class="menu-box"><i class="fa fa-pie-chart"></i><span>Raporlar</span></a>
+    <a href="/account/Logout" class="menu-box"><i class="fa fa-power-off text-danger"></i><span>Çıkış</span></a>
+</div>
+
+<div id="sa" class="row"></div>
+
+@section scripts {
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+        function singOK() { getData(VeriType.GunsonuRaporu, $.connection.hub.id, ""); }
+        function sendValueToWeb(message) {
+            var obj = JSON.parse(message);
+            if (obj.dataType == "gunsonuraporu") {
+                var elmt = document.getElementById('sa');
+                elmt.innerHTML = "";
+                obj.data.forEach(element => {
+                    elmt.innerHTML += '<div class="col-6 mb-3 px-2"><div class="card p-3 text-center text-white rapor-card">' +
+                        '<small style="font-size:10px; opacity:0.9">' + element.Aciklama + '</small>' +
+                        '<h5 class="m-0 font-weight-bold">' + element.Tutar + '</h5></div></div>';
+                });
+            }
+        }
+    </script>
+}

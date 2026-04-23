@@ -1,0 +1,77 @@
+﻿
+@{
+}
+
+
+
+<h2>Hızlı Fiyat Degiştirme</h2>
+<div class="col-md-8">
+    <div class="card">
+
+        <div class="form-group">
+            <input type="text" class="form-control" id="txtBarkod" placeholder="Barkod Giriniz...">
+        </div>
+    </div>
+    <div class="card" id="pnlForm" style="visibility:hidden">
+        @Html.Partial("~/Views/StokKarti/StokKartiEkleDuzenle.cshtml")
+    </div>
+</div>
+
+
+
+@section scripts{
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+
+
+        function kategoriGuncelle() {
+            document.getElementById('pnlForm').style.visibility = 'hidden';
+
+            urunKaydet();
+        }
+        function singOK() {
+            setTimeout(function () { getData(VeriType.StokGrupList, $.connection.hub.id, "") }, 2000);
+        }
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                spinnerOff();
+                $('#modalStokKartiEkleDuzenle').modal('hide');
+                if (obj.status == 0) {
+                    toastr.success(obj.msg);
+                    document.getElementById('txtBarkod').focus()
+                }
+                else if (obj.status == 1) {
+                    swal({
+                        title: "Dikkat",
+                        text: obj.msg,
+                        icon: "warning",
+                        button: "Tamam",
+                    });
+                }
+
+            }
+            else if (obj.dataType == "urun") {
+                document.getElementById('pnlForm').style.visibility = 'visible';
+                $('#modalStokKartiEkleDuzenle').modal('show');
+                UrunBilgileriYaz(obj)
+                setTimeout(function () { document.getElementById('SATIS_FIYATI_1').focus() }, 500);
+                setTimeout(function () { document.getElementById('SATIS_FIYATI_1').select() }, 500);
+
+            }
+            else if (obj.dataType == "stokgruplist") {
+                StokGrupListAyarla(obj)
+            }
+        };
+        function barkodOkundu(value) {
+            getData(VeriType.urunGetirForSatis, $.connection.hub.id, value)
+            document.getElementById("txtBarkod").value = "";
+
+        }
+       
+    </script>
+}

@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Aykasoft Web Portal</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="~/tema/assets/media/image/favicon.png" />
+
+    <!-- Plugin styles -->
+    <link rel="stylesheet" href="~/tema/vendors/bundle.css" type="text/css">
+
+    <!-- Prism -->
+    <link rel="stylesheet" href="~/tema/vendors/prism/prism.css" type="text/css">
+
+    <!-- App styles -->
+    <link rel="stylesheet" href="~/tema/assets/css/app.min.css" type="text/css">
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+
+
+</head>
+<body class="horizontal-navigation">
+
+    <!-- begin::preloader-->
+    <div class="preloader">
+        <div id="lblSpinner">Sayfa Yükleniyor</div>
+        <div class="preloader-icon"></div>
+    </div>
+    <!-- end::preloader -->
+    <!-- BEGIN: Sidebar Group -->
+    <div class="sidebar-group">
+
+        <!-- BEGIN: User Menu -->
+        <div class="sidebar" id="user-menu">
+            <div class="py-4 text-center">
+                <figure class="avatar avatar-lg mb-3 border-0">
+                    <img src="~/tema/assets/media/image/user/women_avatar1.jpg" class="rounded-circle" alt="image">
+                </figure>
+                <h5 class="d-flex align-items-center justify-content-center">Web Portal</h5>
+
+            </div>
+            <div class="card mb-0 card-body shadow-none">
+                <div class="mb-4">
+                    <div class="list-group list-group-flush">
+                        <a href="/account/login" class="list-group-item p-l-r-0 text-danger">Çıkış!</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- END: User Menu -->
+    </div>
+    <!-- END: Sidebar Group -->
+    <!-- begin::main -->
+
+    @RenderBody()
+    <!-- end::main -->
+    <!-- Plugin scripts -->
+    <script src="~/tema/vendors/bundle.js"></script>
+
+    <!-- Prism -->
+    <script src="~/tema/vendors/prism/prism.js"></script>
+
+    <!-- App scripts -->
+    <script src="~/tema/assets/js/app.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    @RenderSection("scripts", required: false)
+    @section scripts {
+        <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+        <script src="~/signalr/hubs"></script>
+
+    }
+    <script>
+        var chat = $.connection.sqlhub;
+
+        chat.client.sendValueToWeb = function (message) {
+
+            sendValueToWeb(message);
+        };
+        $.connection.hub.start().done(function () {
+            singOK();
+        });
+    </script>
+</body>
+</html>

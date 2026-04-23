@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1D Barkod Okuma</title>
+    <style>
+        #video {
+            width: 100%;
+            height: auto;
+        }
+
+        #canvas {
+            display: none; /* Canvas gizli olacak */
+        }
+    </style>
+</head>
+<body>
+    <h1>1D Barkod Okuma</h1>
+    <video id="video" playsinline></video>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        // Video elementi ve canvas elementi seçimi
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Kamera erişimi talebi
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+            .then(function (stream) {
+                video.srcObject = stream;
+                video.play();
+            })
+            .catch(function (err) {
+                console.error('Kamera erişimi reddedildi:', err);
+            });
+
+        // Video oynatıldığında QR kodu taraması yap
+        video.addEventListener('play', function () {
+            function scanFrame() {
+                if (!video.paused && !video.ended) {
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                        inversionAttempts: 'dontInvert'
+                    });
+                    if (code) {
+                        console.log('Barkod bulundu:', code.data);
+                        alert('Barkod: ' + code.data); // Barkod tespit edildiğinde alert gösterir
+                    }
+                }
+                requestAnimationFrame(scanFrame);
+            }
+
+            requestAnimationFrame(scanFrame);
+        });
+    </script> 
+
+    <script src="~/Scripts/jsQR.min.js"></script>
+</body>
+</html>

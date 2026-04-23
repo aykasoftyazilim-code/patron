@@ -1,0 +1,237 @@
+﻿<h2>Envanter Raporu</h2>
+
+<link href="~/tema/vendors/dataTable/DataTables-1.10.20/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+<link href="~/tema/vendors/dataTable/Responsive-2.2.3/css/responsive.bootstrap.min.css" rel="stylesheet" />
+<div id="content">
+    @Html.Partial("~/Views/StokKarti/StokKartiEkleDuzenle.cshtml")
+</div>
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <!-- Required for Responsive -->
+                            <!--<table class="table table-striped table-bordered" id="tblStudent">-->
+                            <table class="table table-striped table-bordered nowrap" style="width:100%" id="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Ürün Adı</th>
+                                        <th>Barkod</th>
+                                        <th>Stok Grubu</th>
+                                        <th>Stok Grubu1</th>
+                                        <th>Kdv</th>
+                                        <th>Birim</th>
+                                        <th>Stok Kodu</th>
+                                        <th>S. Fiyatı</th>
+                                        <th>Miktar</th>
+
+
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+
+        function modalAc(urunAdi) {
+            $("#urunAdi").val(urunAdi);
+
+            $('#modalStokKartiEkleDuzenle').modal('show');
+        }
+    </script>
+
+    <script src="~/tema/vendors/dataTable/datatables.min.js"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+
+        $(document).ready(function () {
+        });
+
+
+
+    </script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        var returnfn;
+
+        function singOK() {
+            setTimeout(function () { getData(VeriType.StokGrupList, $.connection.hub.id, "") }, 2000);
+            table = $('#tbl')
+                .DataTable({
+                    "sAjaxSource": "/Home/GetData/" + $.connection.hub.id,
+                    "bServerSide": true,
+                    "bProcessing": false,
+                    "bSearchable": true,
+                    "responsive": false,
+                    "searchDelay": "200",
+                    "order": [[0, 'asc']],
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        /* Add some extra data to the sender */
+                        aoData.push({ "name": "more_data", "value": "my_value" });
+                        $.getJSON(sSource, aoData, function (json) {
+                            /* Do whatever additional processing you want on the callback, then tell DataTables */
+
+                            returnfn = fnCallback
+
+                            // fnCallback(json)
+                        });
+                    },
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "data": "URUN_ADI",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "URUN_ADI"
+                        },
+                        {
+                            "data": "BARKODU",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BARKODU"
+                        },
+                        {
+                            "data": "STOK_GRUBU",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "STOK_GRUBU"
+                        },
+                        {
+                            "data": "STOK_GRUBU_1",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "STOK_GRUBU_1"
+                        }, {
+                            "data": "KDV",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "KDV"
+                        }, {
+                            "data": "BIRIM",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BIRIM"
+                        },
+                        {
+                            "data": "STOK_KODU",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "STOK_KODU"
+                        }, {
+                            "data": "SATIS_FIYATI_1",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "SATIS_FIYATI_1"
+                        }, {
+                            "data": "MIKTAR",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "MIKTAR"
+                        }
+                    ]
+                });
+
+            new $.fn.dataTable.Responsive(table, {
+                details: true
+            });
+        };
+
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                spinnerOff();
+
+                if (obj.status == 0) {
+                    $('#modalStokKartiEkleDuzenle').modal('hide');
+                    swal({
+                        title: "İşlem Başarılı",
+                        text: obj.msg,
+                        icon: "success",
+                        button: "Tamam",
+                    });
+                }
+                else if (obj.status == 1) {
+                    swal({
+                        title: "Dikkat",
+                        text: obj.msg,
+                        icon: "warning",
+                        button: "Tamam",
+                    });
+                }
+
+                $('#tbl').DataTable().ajax.reload();
+            }
+            else if (obj.dataType == "stoklist") {
+                returnfn(obj.data)
+            }
+            else if (obj.dataType == "stokgruplist") {
+
+                StokGrupListAyarla(obj)
+
+            }
+        };
+
+        function StokKartiEkleDuzenle(input = null) {
+
+
+            if (input != null) {
+                var row = input.parentNode.parentNode;
+                var table = $('#tbl').DataTable();
+                var rowData = table.row(row).data();
+                UrunBilgileriYaz({ data:rowData })
+            }
+            else {
+                UrunBilgileriTemizle();
+
+            }
+
+
+            $('#modalStokKartiEkleDuzenle').modal('show');
+        }
+
+
+
+
+
+        function htmlEncode(value) {
+            var encodedValue = $('<div />').text(value).html();
+            return encodedValue;
+        }
+        function barkodOkundu(value) {
+            if ($('#modalStokKartiEkleDuzenle').hasClass('in')) {
+
+                $('#BARKODU').val(value)
+            }
+            else {
+                $('#tbl').DataTable();
+                table.search(value).draw();
+            }
+
+        }
+    </script>
+
+
+
+
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+
+}
+

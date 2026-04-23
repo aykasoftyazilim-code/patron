@@ -1,0 +1,21 @@
+
+/* PATCH v4 – GÜVENLİ TASARIM EKLERİ */
+
+.login-error{
+  background:#FEE2E2;
+  border:1px solid #EF4444;
+  color:#991B1B;
+  padding:8px;
+  font-size:12px;
+  border-radius:4px;
+  margin-bottom:10px;
+}
+
+.login-input{
+  width:100%;
+  height:34px;
+  border:1px solid #D1D5DB;
+  border-radius:4px;
+  padding:6px 8px;
+  margin-top:4px;
+}

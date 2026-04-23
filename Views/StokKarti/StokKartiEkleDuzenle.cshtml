@@ -1,0 +1,112 @@
+﻿<script src="~/Scripts/ayka/stokkartiekleduzenle.js"></script>
+@{
+    Layout = null;
+}
+<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal fade" id="modalStokKartiEkleDuzenle" role="dialog">
+    <div class="modal-dialog  modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <form id="form">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Ürün Ekle / Düzenle</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Ürün Adı</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="URUN_ADI" name="URUN_ADI" /></div>
+                                </div>
+                                <div class="row"> 
+                                        <div class="col-sm-3"><h5>Barkodu</h5></div>
+                                        <div class="col-sm-6"><input class="form-control" type="text" replece="string" id="BARKODU" name="BARKODU" /></div>
+                                        <div class="col-sm-3"><input type="button" class="btn btn-info" onclick="getLastEan13Digit()" value="Barkod Oluştur" /></div>
+                                     
+                                    
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Stok Kodu</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="STOK_KODU" name="STOK_KODU" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>S.Fiyatı 1</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="SATIS_FIYATI_1" name="SATIS_FIYATI_1" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>S.Fiyatı 2</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="SATIS_FIYATI_2" name="SATIS_FIYATI_2" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>S.Fiyatı 3</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="SATIS_FIYATI_3" name="SATIS_FIYATI_3" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>A.Fiyatı</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="ALIS_FIYATI" name="ALIS_FIYATI" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Stok Grubu</h5></div>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="STOK_GRUBU" name="STOK_GRUBU">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Stok Grubu 1</h5></div>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="STOK_GRUBU_1" name="STOK_GRUBU_1">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Stok Grubu 2</h5></div>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="STOK_GRUBU_2" name="STOK_GRUBU_2">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Stok Grubu 3</h5></div>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="STOK_GRUBU_3" name="STOK_GRUBU_3">
+                                        </select>
+                                    </div>
+                                </div>
+                                <input class="form-control" id="urunID" name="urunID" type="hidden" />
+
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">İptal</button>
+                                <button type="button" class="btn btn-primary" onclick="urunKaydet()">Kaydet</button>
+
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function getLastEan13Digit() {
+        ean = (Math.floor(Math.random() * 999999999999) + 100000000000).toString();
+        console.log(ean.length)
+        if (!ean || ean.length !== 12) throw new Error('Invalid EAN 13, should have 12 digits');
+        const multiply = [1, 3];
+        let total = 0;
+        ean.split('').forEach((letter, index) => {
+            total += parseInt(letter, 10) * multiply[index % 2];
+        });
+        const base10Superior = Math.ceil(total / 10) * 10; 
+        document.getElementById("BARKODU").value = ean+
+            (base10Superior - total);
+    }
+</script>

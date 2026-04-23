@@ -1,0 +1,95 @@
+﻿@{
+    ViewBag.Title = "Chat";
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+<script src="~/Scripts/enums.js"></script>
+<link rel="stylesheet" href="~/tema/vendors/dataTable/dataTables.min.css" type="text/css">
+
+        <div class="table-responsive">
+            <table id="user-list" class="table table-lg">
+                <thead>
+                    <tr>
+                        <th>
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="user-list-select-all">
+                                <label class="custom-control-label" for="user-list-select-all"></label>
+                            </div>
+                        </th>
+                        <th>Ürün Adı</th>
+                        <th>Barkod</th>
+                        <th>Stok Grubu</th>
+                        <th>Stok Grubu1</th>
+                        <th>Kdv</th>
+                        <th>Birim</th>
+                        <th>Stok Kodu</th>
+                        <th>Miktar</th>
+                        <th>S. Fiyatı</th>
+
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody> 
+
+                </tbody>
+            </table>
+        </div>
+ 
+
+
+
+
+
+
+
+
+
+@section scripts {
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script>
+        $(function () {
+            chat.client.sendValueToWeb = function (message) {
+                if (message == '"END"') {
+                    toastr.success("Veriler Yüklendi");
+                    var table = $('#user-list').DataTable();
+                    table.row($(this).parents('tr'))
+                        .remove()
+                    table.draw();
+                 
+                }
+                else {
+                    console.log(message);
+                    toastr.warning("Veriler yükleniyor");
+                    var table = $('#user-list').DataTable();
+
+                    JSON.parse(message).map(x => {
+
+
+
+                        table
+                            .row.add(['', '<span class="badge bg-danger-bright text-danger">' + x.URUN_ADI + '</span>', x.BARKODU, x.STOK_GRUBU, x.STOK_GRUBU_1, x.KDV, x.BIRIM, x.STOK_KODU, x.MIKTAR, '<span class="badge bg-success-bright text-danger">' + x.SATIS_FIYATI_1 + ' TL' + '</span>', '<a href="#" class="text-secondary" data-toggle="tooltip" title="Edit"> <i class= "ti-pencil" ></i>  </a>'])
+
+                            ;
+                    }
+                    )
+
+                }
+            };
+            $.connection.hub.start().done(function () {
+                getData(VeriType.StokListAll, $.connection.hub.id)
+            });
+
+        });
+
+        function htmlEncode(value) {
+            var encodedValue = $('<div />').text(value).html();
+            return encodedValue;
+        }
+    </script>
+    <script src=".~/tema/vendors/bundle.js"></script>
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+    <script src="~/tema/assets/js/examples/pages/user-list.js"></script>
+}   
+

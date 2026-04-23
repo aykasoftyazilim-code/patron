@@ -1,0 +1,495 @@
+﻿@{ Layout = "~/Views/Shared/_Layoutqr.cshtml"; }
+
+<link rel="stylesheet" href="~/tema/vendors/dataTable/datatables.min.css" type="text/css">
+<link rel="stylesheet" href="~/tema/assets/css/app.min.css" type="text/css">
+<div id="content">
+    @Html.Partial("~/Views/QrMenu/SepeteUrunEkle.cshtml")
+</div>
+
+<div id="sa">
+
+</div>
+<center>
+    <h4 id="lblBaslik" style="color:orangered ">Şefpos Demo Restoran</h4>
+    @if (Request.QueryString["musteriKodu"] == "hsn")
+    {
+        <img src="/tema/assets/media/image/sefposlogo.png" style="height:50px" alt="image">
+    }
+    else
+    {
+        <img src="tema/assets/media/image/resimyok.jpg" style="height:120px" class="rounded-circle" alt="image">
+    }
+</center>
+<h3 style="color:darkred" id="lblMasa">Masa:...</h3>
+<h4 style="color:darkorange" id="lblUyari"></h4>
+
+
+<div class="card">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#home" role="tab">Menü</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#profile" role="tab">Sepet</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#messages" role="tab">Masadaki Ürünler</a>
+        </li>
+    </ul>
+
+    <!-- Tab panes -->
+    <div class="tab-content">
+        <div class="tab-pane active" id="home" role="tabpanel">
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+
+                    <div class="accordion custom-accordion" id="divim">
+
+
+
+                    </div>
+
+                </ul>
+            </div>
+            <br /> <br />
+        </div>
+        <div class="tab-pane" id="profile" role="tabpanel">
+            <div class="card-body">
+                <h5 class="card-title">Sepetteki Ürünler</h5>
+                <div class="accordion custom-accordion" id="divimSepet">
+
+
+
+                </div>
+                <h5 id="lblSepetToplam">Sepet Toplam:0 TL</h5>
+                <center><button href="#" class="btn btn-primary btn-sm" onclick="garsonCagir()">Garson Çağır</button><button href="#" class="btn btn-success btn-sm" onclick="kaydet()">Sipariş Ver</button></center>
+            </div>
+            <br /> <br />
+        </div>
+        <div class="tab-pane" id="messages" role="tabpanel">
+            <div class="card-body">
+                <h3 class="card-title">Masadaki Ürünler</h3>
+                <div class="accordion custom-accordion" id="divimMasa" style="display:none"> </div>
+                <div style="background-color:red;border-radius:10px;padding:5px" id="lblKonumKontrolUyari">
+                    <h3 style="color:white">Konum kontrolü gerçekleşmeden masadaki ürünler görüntülenemez!</h3>
+                </div>
+                <h5 id="lblToplam" style="display:none">Toplam: 0.00 TL</h5>
+                <br /> <br />
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<center>
+    <img src="/tema/assets/media/image/sefposlogo.png" style="height: 50px; width: 100px" alt="image">
+    <h6>Bu restoran Şefpos Kullanmaktadır</h6>
+</center>
+
+@section scripts{
+    <script>
+        function modalAc(urunAdi) {
+            $("#urunAdi").val(urunAdi);
+
+            $('#myModal').modal('show');
+        }</script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+
+
+        function singOK() {
+            setTimeout(function () {
+                $.ajax({
+                    url: '/QrMenu/getUrunler?musteriKodu=@Request.QueryString["musteriKodu"]',
+                    type: 'GET',
+                    dataType: 'json', // added data type
+                    success: function (res) {
+                        if (res.length < 1) {
+                            getDataMenu(VeriType.menu, $.connection.hub.id, "@Request.QueryString["musteriKodu"]", "@Request.QueryString["masaID"]")
+                        }
+                        else {
+                            cash = res
+                           getDataMenu(VeriType.menuLite, $.connection.hub.id, "@Request.QueryString["musteriKodu"]", "@Request.QueryString["masaID"]")
+                        }
+                    },
+                    error: function (x) {
+                        getDataMenu(VeriType.menu, $.connection.hub.id, "@Request.QueryString["musteriKodu"]", "@Request.QueryString["masaID"]")
+                    }
+                });
+            }, 100);
+            spinnerOn("Masa Yükleniyor...<br>Lütfen Bekleyiniz..");
+            getLocation()
+        };
+        var adisyon = null;
+        var cash = null;
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                window.location.reload();
+
+            }
+
+            if (obj.dataType == "menulist") {
+
+                if (obj?.data?.Gruplar != null && obj.data.Gruplar.length>0) {
+                     var theData = JSON.stringify({ urunler:obj.data.Gruplar, musteriKodu:"@Request.QueryString["musteriKodu"]" });
+                $.ajax({
+                    type: "POST",
+                    url: "/QrMenu/setUrunler",
+                    contentType: "application/json; charset=utf-8",
+                    data: theData,
+                    dataType: "json",
+                    success: function (x) {
+
+                    },
+                    error: function (x) {
+                    }
+
+                });
+                }
+
+                if (cash != null && cash.length > 0) {
+                    obj.data.Gruplar = cash
+                }
+                renderMenu(obj.data.Gruplar)
+                document.getElementById('lblMasa').innerHTML = "Masa:" + obj.data.Masa.MASA_ADI
+                if (obj.data.Masa.DURUM == 3) document.getElementById('lblUyari').innerHTML = "Siparişiniz kasaya bildirildi Yönetici onayı ardından siparişleriniz en kısa sürede masanıza gelecektir."
+                if (obj.data.Masa.QR_MENU_DURUM == 0) document.getElementById('lblUyari').innerHTML = "Garson çağrıldı en kısa sürede masanıza gelecektir."
+                document.getElementById('lblToplam').innerHTML = "Toplam:" + obj.data.Adisyon.TOPLAM+" TL"
+                adisyon = obj.data.Adisyon
+                printMasadakiler()
+                setTimeout(() => {
+                    spinnerOff()
+                }, 2000)
+            }
+
+        };
+        function htmlEncode(value) {
+            var encodedValue = $('<div />').text(value).html();
+            return encodedValue;
+        }
+        var urunler = [];
+        var sepet = [];
+        var sonUrun = null;
+        var sira = 0;
+        function urunAc(stokID) {
+
+            var urun = { ...urunler.filter(u => u.STOK_ID == stokID)[0], sira, ADET: 1 }
+            sonUrun=urun
+            $('#sepeteEkleModal').modal('show');
+            document.getElementById('lblUrunAdi').innerHTML = urun.URUN_ADI + " " + urun.SATIS_FIYATI_1 + " TL"
+            document.getElementById('lblAdet').innerHTML = "1"
+            document.getElementById('lblUrunToplam').innerHTML = "Toplam:" + urun.SATIS_FIYATI_1 + " TL"
+            if (urun.resim == null || urun.resim == "") {
+                document.getElementById('sepetUrunResim').src = "tema/assets/media/image/resimyok.jpg";
+            }
+            else {
+                document.getElementById('sepetUrunResim').src = "data:image/png;base64," + urun.resim;
+            }
+            var data = "";
+            if (urun.RestoranOzellikleri && urun.RestoranOzellikleri.length>0)
+            urun.RestoranOzellikleri.forEach(o => {
+                data += o.ACIKLAMA + '-Min '+o.MIN_SECIM+' Max'+o.MAX_SECIM+' adet seçim yapınız. <div class="form-check">';
+                o.Detaylar.forEach(d => {
+                    data += '<input class="form-check-input" type="checkbox" value="' + d.ID +'" id="flexCheckChecked" onchange="handleChange(event,this)"/>' +"<a style='margin-left:40px'>"+ d.ACIKLAMA + "-" + d.EK_FIYAT +"TL</a></br>" ;
+                })
+                data +='</div>'
+            })
+            document.getElementById('ozellikler').innerHTML = data;
+
+        }
+        function handleChange(e,chkBox) {
+            const { checked } = e.target;
+            const secimDetayID = chkBox.value;
+            if (checked) {
+                var secim = sonUrun.RestoranOzellikleri.filter(x => x.Detaylar.filter(d => d.ID == secimDetayID)[0])[0]
+                var secimDetay = secim?.Detaylar?.filter(x => x.ID == secimDetayID)[0]
+                var secimCount = 0;
+                if (!sonUrun.Ozellikler) sonUrun.Ozellikler = [];
+                secim.Detaylar.forEach(o => {
+                    if (sonUrun.Ozellikler.filter(so => so.OZELLIK_ID == o.ID)[0])
+                        secimCount++
+                })
+                if (secimCount == secim.MAX_SECIM) {
+                    alert("Lütfen " + secim.ACIKLAMA + " için en fazla " + secim.MAX_SECIM + " adet seçim yapınız.");
+                    chkBox.checked = false
+                }
+                else {
+                    sonUrun.SATIS_FIYATI_1 += secimDetay.EK_FIYAT
+                    sonUrun.Ozellikler = sonUrun.Ozellikler.concat([{ ACIKLAMA: secimDetay.ACIKLAMA, EK_FIYAT: secimDetay.EK_FIYAT, OZELLIK_ID: secimDetayID }])
+                }
+            }
+            else {
+                var secim = sonUrun.RestoranOzellikleri.filter(x => x.Detaylar.filter(d => d.ID == secimDetayID)[0])[0]
+                var secimDetay = secim?.Detaylar?.filter(x => x.ID == secimDetayID)[0]
+                sonUrun.SATIS_FIYATI_1 -= secimDetay.EK_FIYAT
+                sonUrun.Ozellikler = sonUrun.Ozellikler.filter( x=>x.OZELLIK_ID!= secimDetayID)
+            }
+            sepeteEkleFiyatYaz()
+        }
+        function sepeteEkle() {
+            if (!sonUrun.Ozellikler) sonUrun.Ozellikler = [];
+            var bar = new Promise((resolve, reject) => {
+                if (sonUrun.RestoranOzellikleri && sonUrun.RestoranOzellikleri.length>0)
+                sonUrun.RestoranOzellikleri.forEach(o => {
+                    var secimCount = 0;
+                    if (sonUrun.Ozellikler.filter(so => o.Detaylar.filter(d => d.ID == so.OZELLIK_ID)[0])[0])
+                        secimCount++
+                    if (secimCount < o.MIN_SECIM) {
+                        alert("Lütfen " + o.ACIKLAMA + " için en az " + o.MIN_SECIM + " adet seçim yapınız.");
+                        reject()
+                    }
+                })
+                resolve();
+            })
+            bar.then(() => {
+                sira++;
+                sepet = sepet.concat({ ...sonUrun, sira, FIYAT: sonUrun.SATIS_FIYATI_1 * sonUrun.ADET });
+                console.log(sepet)
+                printData();
+                $('#sepeteEkleModal').modal('hide');
+            });
+
+        }
+        function sil(_sira) {
+            sepet = sepet.filter(u => u.sira != _sira);
+            printData();
+        }
+        function kaydet() {
+            if (konumOk) {
+               spinnerOn("Sipariş Kaydediliyor...<br>Lütfen Bekleyiniz..");
+                var _data = { MASA_ID: "@Request.QueryString["masaID"]", AdisyonDetaylar: sepet };
+                getDataMenu(VeriType.qrSiparis, $.connection.hub.id, "@Request.QueryString["musteriKodu"]", JSON.stringify(_data))
+            }
+            else {
+                alert("Konum kontrolü gerçekleşmeden sipariş verilemez. Lütfen konum izni verip sayfayı yenileyiniz ve tekrar deneyiniz.");
+            }
+
+        }
+        function garsonCagir() {
+            if (konumOk) {
+                spinnerOn("Garson Çağrılıyor...<br>Lütfen Bekleyiniz..");
+                var _data = { MASA_ID: "@Request.QueryString["masaID"]", AdisyonDetaylar: sepet };
+                getDataMenu(VeriType.garsonCagir, $.connection.hub.id, "@Request.QueryString["musteriKodu"]", JSON.stringify(_data))
+            }
+            else {
+                alert("Konum kontrolü gerçekleşmeden garson çağrılamaz. Lütfen konum izni verip sayfayı yenileyiniz ve tekrar deneyiniz.");
+            }
+
+        }
+
+        //This function takes in latitude and longitude of two location and returns the distance between them as the crow flies (in km)
+        function calcCrow(lat1, lon1, lat2, lon2) {
+            var R = 6371*1000; // km
+            var dLat = toRad(lat2 - lat1);
+            var dLon = toRad(lon2 - lon1);
+            var lat1 = toRad(lat1);
+            var lat2 = toRad(lat2);
+
+            var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+            var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            var d = R * c;
+            return d;
+        }
+
+        // Converts numeric degrees to radians
+        function toRad(Value) {
+            return Value * Math.PI / 180;
+        }
+
+
+        function mesafeOlc(n1, n2) {
+
+
+
+
+
+
+
+            var farkX = Math.pow(n2.x - n1.x, 2);
+            var farkY = Math.pow(n2.y - n1.y, 2);
+            var mesafe = Math.sqrt(farkX + farkY);
+            return mesafe;
+        }
+        function printMasadakiler() {
+            var data = '';
+
+            adisyon.AdisyonDetaylar.forEach(u => {
+                var urun = urunler.filter(x => x.STOK_ID==u.STOK_ID)[0]
+                data += '    <div class="accordion-body">';
+                data += '        <div class="list-group-item d-flex align-items-center pl-0 pr-0">';
+                data += '            <div>';
+                data += '                <figure class="avatar mr-3">';
+                if (urun.resim == null || urun.resim == "")
+                    data += '                    <img src="tema/assets/media/image/resimyok.jpg" class="rounded-circle" style="width: 55px;height: 55px;" alt = "image">';
+                else
+                    data += '                    <img src="data:image/png;base64,' + urun.resim + '" class="rounded-circle" style="width: 55px;height: 55px;" alt = "image">';
+                data += '                    </figure>';
+                data += '                </div>';
+                data += '                <div style="padding-left: 30px;">';
+                data += '                    <h6>' + urun.URUN_ADI + '</h6>';
+                data += '                    <span class="badge badge-dark mr-2 d-sm-inline">' + (u.FIYAT) + ' TL</span>';
+                data += '                    <span class="badge badge-light mr-2 d-sm-inline">' + (u.ADET) + ' Ad.</span>';
+                if(u.SIL)
+                data += '                    <span class="badge badge-warning mr-2 d-sm-inline">Onay Bekliyor</span>';
+                data += '                </div>';
+                data += '            </div>';
+                data += '        </div>';
+
+            })
+            document.getElementById('divimMasa').innerHTML = data
+        }
+
+        function printData() {
+            var data = '';
+            var toplam = 0;
+                sepet.forEach(u => {
+                    toplam += u.ADET * u.SATIS_FIYATI_1
+                    data += '    <div class="accordion-body">';
+                    data += '        <div class="list-group-item d-flex align-items-center pl-0 pr-0">';
+                    data += '            <div>';
+                    data += '                <figure class="avatar mr-3">';
+                    if (u.resim == null || u.resim == "")
+                        data += '                    <img src="tema/assets/media/image/resimyok.jpg" class="rounded-circle" style="width: 55px;height: 55px;" alt = "image">';
+                    else
+                        data += '                    <img src="data:image/png;base64,' + u.resim + '" class="rounded-circle" style="width: 55px;height: 55px;" alt = "image">';
+                    data += '                    </figure>';
+                    data += '                </div>';
+                    data += '                <div style="padding-left: 30px;">';
+                    data += '                    <h6>' + u.URUN_ADI + '</h6>';
+                    data += '                    <span class="badge badge-dark mr-2 d-sm-inline">' + (u.SATIS_FIYATI_1 * u.ADET) + ' TL</span>';
+                    data += '                    <span class="badge badge-light mr-2 d-sm-inline">' + (u.ADET) + ' Ad.</span>';
+                    data += '                </div>';
+                    data += '                <div class="ml-auto">';
+                    data += '                    <div class="dropdown">';
+                    data += '                        <button href="#" onclick="sil(\'' + u.sira + '\')" class="btn btn-outline-light btn-sm" aria-haspopup="true" aria-expanded="false">';
+                    data += '                            Sil';
+                    data += '                        </button>';
+                    data += '                    </div>';
+                    data += '                </div>';
+                    data += '            </div>';
+                    data += '        </div>';
+
+                })
+            document.getElementById('divimSepet').innerHTML = data
+            document.getElementById('lblSepetToplam').innerHTML = "Sepet Toplam:"+toplam+" TL"
+
+        }
+
+        function getLocation() {
+            spinnerOn("Konumunuz Kontrol Ediliyor Lütfen Bekleyiniz.");
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError);
+            }
+            else {
+                alert("Cihazınız konum kontrolü desteklemediği için sipariş veremez ve garson çağıramazsınız.");
+                //x.innerHTML = "Geolocation is not supported by this browser.";
+            }
+        }
+        var konumOk = false;
+        function showPosition(position) {
+            var latlondata = position.coords.latitude + "," + position.coords.longitude;
+            var latlon = "Your Latitude Position is:=" + position.coords.latitude + "," + "Your Longitude Position is:=" + position.coords.longitude;
+            var mesafe = calcCrow(position.coords.latitude, position.coords.longitude, 39.9879232, 32.6096775).toFixed(1);
+
+            if (mesafe > 1000) {
+                alert("Konuma yeterince yakın olmadığınız için garson çağrılamaz ve sipariş verilemez.");
+            }
+            else {
+                konumOk = true
+                document.getElementById("divimMasa").style.display = 'block';
+                document.getElementById("lblToplam").style.display = 'block';
+                document.getElementById("lblKonumKontrolUyari").style.display = 'none';
+            }
+
+
+        }
+        function showError(error) {
+            alert("Konum kontrolü izni olmadan uygulamayı garson çağıramaz ve sipariş veremezsiniz..\nLütfen izin verip sayfayı yenileyiniz.");
+            if (true) {
+
+            }
+            else if (error.code == 1) {
+
+                spinnerOn("Konum kontrolü izni olmadan uygulamayı kullanamazsınız.\nLütfen izin verip sayfayı yenileyiniz.");
+                //x.innerHTML = "User denied the request for Geolocation."
+            }
+            else if (err.code == 2) {
+                spinnerOn("Konum kontrolü izni olmadan uygulamayı kullanamazsınız.\nLütfen izin verip sayfayı yenileyiniz.");
+                //x.innerHTML = "Location information is unavailable."
+            }
+            else if (err.code == 3) {
+                spinnerOn("Konum kontrolü izni olmadan uygulamayı kullanamazsınız.\nLütfen izin verip sayfayı yenileyiniz.");
+                //x.innerHTML = "The request to get user location timed out."
+            }
+            else {
+                spinnerOn("Konum kontrolü izni olmadan uygulamayı kullanamazsınız.\nLütfen izin verip sayfayı yenileyiniz.");
+                //x.innerHTML = "An unknown error occurred."
+            }
+        }
+
+
+        function renderMenu(gdata) {
+            var data = '';
+            gdata.forEach((d) => {
+
+                data += '    <div class="accordion-row">';
+                data += '    <a href="#" class="accordion-header">';
+                data += '        <span>'+d.STOK_GRUP_ADI+'</span>';
+                data += '        <i class="accordion-status-icon close fa fa-chevron-up"></i>';
+                data += '        <i class="accordion-status-icon open fa fa-chevron-down"></i>';
+                data += '    </a>';
+                urunler= urunler.concat(d.urunler);
+                d.urunler.forEach(u => {
+
+                    data += '    <div class="accordion-body">';
+                    data += '        <div class="list-group-item d-flex align-items-center pl-0 pr-0">';
+                    data += '            <div>';
+                    data += '                <figure class="avatar mr-3">';
+                    if (u.resim == null || u.resim=="")
+                        data += '                    <img src="tema/assets/media/image/resimyok.jpg" class="rounded-circle" style="width: 70px;height: 70px;" alt = "image">';
+                    else
+                        data += '                    <img src="data:image/png;base64,' + u.resim + '" class="rounded-circle" style="width: 70px;height: 70px;" alt = "image">';
+                    data += '                    </figure>';
+                    data += '                </div>';
+                    data += '                <div style="padding-left: 50px;">';
+                    data += '                    <h6>' + u.URUN_ADI +'</h6>';
+                    data += '                    <span class="badge badge-dark mr-2 d-sm-inline">'+u.SATIS_FIYATI_1+' TL</span>';
+                    data += '                </div>';
+                    data += '                <div class="ml-auto">';
+                    data += '                    <div class="dropdown">';
+                    data += '                        <button href="#" onclick="urunAc(\''+u.STOK_ID+'\')" class="btn btn-outline-light btn-sm" aria-haspopup="true" aria-expanded="false">';
+                    data += '                            Sepete<br />Ekle';
+                    data += '                        </button>';
+                    data += '                    </div>';
+                    data += '                </div>';
+                    data += '            </div>';
+                    data += '        </div>';
+
+                })
+
+
+
+                data += '    </div>';
+            });
+            document.getElementById('divim').innerHTML=data
+
+        }
+    </script>
+
+
+
+
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+    <script src="~/tema/assets/js/examples/charts/chartjs.js"></script>
+    <script src="~/tema/vendors/charts/apex/apexcharts.min.js"></script>
+
+
+}
+

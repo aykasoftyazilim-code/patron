@@ -1,0 +1,268 @@
+﻿<link rel="stylesheet" href="~/tema/vendors/dataTable/datatables.min.css" type="text/css">
+<link rel="stylesheet" href="~/tema/assets/css/app.min.css" type="text/css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"
+        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
+        crossorigin="anonymous"></script>
+
+<!-- ✅ load jquery UI ✅ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"
+        integrity="sha512-uto9mlQzrs59VwILcLiRYeLKPPbS/bT71da/OEBYEwcdNUk8jYIy+D176RYoop1Da+f9mvkYrmj5MCLZWEtQuA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+
+
+<div id="sa">
+
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body"> 
+                            <label for="basTarih">Başlangıç Tarihi:</label>
+                            <input type="datetime-local" id="basTarih" name="basTarih"
+                                   value="@(DateTime.Now.Hour<3?new DateTime(DateTime.Now.AddDays(-1).Year, DateTime.Now.AddDays(-1).Month, DateTime.Now.AddDays(-1).Day, 6, 0, 0).ToString("yyyy-MM-ddTHH:mm"):new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 6, 0, 0).ToString("yyyy-MM-ddTHH:mm"))">
+
+                            <label for="bitTarih">Bitiş Tarihi:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                            <input type="datetime-local" value="@(DateTime.Now.Hour>=3?new DateTime(DateTime.Now.AddDays(1).Year, DateTime.Now.AddDays(1).Month, DateTime.Now.AddDays(1).Day, 3, 0, 0).ToString("yyyy-MM-ddTHH:mm"):new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 3, 0, 0).ToString("yyyy-MM-ddTHH:mm"))" id="bitTarih" name="bitTarih">
+                            <button type="button" onclick="getDataTarih()" class="btn btn-success btn-uppercase">
+                                <i class="ti-agenda mr-2"></i> Listele
+                            </button> 
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <!-- Required for Responsive -->
+                            <!--<table class="table table-striped table-bordered" id="tblStudent">-->
+                            <table class="table table-striped table-bordered nowrap" style="width:100%" id="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Ürün Adı</th>
+                                        <th>Barkod</th>
+                                        <th>Satış Miktar</th>
+                                        <th>Alış Fiyatı</th>
+                                        <th>Satış Fiyatı</th>
+                                        <th>Birim Kar</th>
+                                        <th>Satış Tutar</th>
+                                        <th>Alış Tutar</th>
+                                        <th>Alış Miktar</th>
+                                        <th>Kar Oranı</th>
+                                        <th>Toplam Kar</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section scripts{
+    <script>
+        function modalAc(urunAdi) {
+            $("#urunAdi").val(urunAdi);
+
+            $('#myModal').modal('show');
+        }</script>
+    <script src="~/tema/vendors/dataTable/datatables.min.js"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+        $(document).ready(function () {
+        });</script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        var returnfn;
+
+        function getDataTarih() { 
+            getData(VeriType.AlisFiyatiUzerinden, $.connection.hub.id, document.getElementById('basTarih').value + ","+document.getElementById('bitTarih').value)
+        }
+        function singOK() {
+
+            setTimeout(function () { getData(VeriType.AlisFiyatiUzerinden, $.connection.hub.id, "") }, 100);
+
+            table = $('#tbl')
+                .DataTable({
+                    "pageLength": 50,
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "data": "urunadi",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "urunadi"
+                        },
+                        {
+                            "data": "barkod",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "barkod"
+                        },
+                        {
+                            "data": "satismiktar",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "satismiktar"
+                        },
+                        {
+                            "data": "alisfiyati",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "alisfiyati"
+                        },
+                        {
+                            "data": "satisfiyati",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "satisfiyati"
+                        },
+                        {
+                            "data": "kar",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "kar"
+                        },
+                        {
+                            "data": "satisTutar",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "satisTutar"
+                        },
+                        {
+                            "data": "alisTutar",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "alisTutar"
+                        },
+                        {
+                            "data": "alismiktar",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "alismiktar"
+                        },
+                        {
+                            "data": "karOran",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "karOran"
+                        },
+                        {
+                            "data": "toplamkari",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "toplamkari"
+                        }
+                    ]
+                });
+            new $.fn.dataTable.Responsive(table, {
+                details: true
+            });
+
+            new $.fn.dataTable.Responsive(table2, {
+                details: true
+            });
+        };
+
+        var dizi = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                spinnerOff();
+                $('#myModal').modal('hide');
+                if (obj.status == 0) {
+                    swal({
+                        title: "İşlem Başarılı",
+                        text: obj.msg,
+                        icon: "success",
+                        button: "Tamam",
+                    });
+                }
+                else if (obj.status == 1) {
+                    swal({
+                        title: "Dikkat",
+                        text: obj.msg,
+                        icon: "warning",
+                        button: "Tamam",
+                    });
+                }
+
+                $('#tbl').DataTable().ajax.reload();
+            }
+            else if (obj.dataType == "alisfiyatiuzerinden") {
+                obj.data.forEach(element => {
+                    table.row.add(element).draw(false);
+                })
+            }
+            else if (obj.dataType == "son30Gun") {
+                son30Gun = obj.data
+                revenue();
+            }
+            else if (obj.dataType == "enCokSatan") {
+                console.log(obj)
+
+                obj.data.forEach(x => {
+                    console.log(x)
+                    var table = document.getElementById("tblCokSatanlar");
+                    var row = table.insertRow(-1);
+                    var cell1 = row.insertCell(0);
+                    var cell2 = row.insertCell(1);
+                    cell1.innerHTML = x.Aciklama + (obj.data.indexOf(x) == 0 ? '<span class="badge badge-success ml-1">En Çok Satan</span>' : '') + (obj.data.indexOf(x) == (obj.data.length - 1) ? '<span class="badge badge-danger ml-1">En Az Satan</span>' : '');
+                    cell2.innerHTML = x.Tutar + " Adet";
+                })
+
+            }
+
+        };
+        function htmlEncode(value) {
+            var encodedValue = $('<div />').text(value).html();
+            return encodedValue;
+        }
+
+    </script>
+
+
+
+
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+    <script src="~/tema/assets/js/examples/charts/chartjs.js"></script>
+    <script src="~/tema/vendors/charts/apex/apexcharts.min.js"></script>
+
+    <script>
+        var colors = {
+            primary: $('.colors .bg-primary').css('background-color'),
+            primaryLight: $('.colors .bg-primary-bright').css('background-color'),
+            secondary: $('.colors .bg-secondary').css('background-color'),
+            secondaryLight: $('.colors .bg-secondary-bright').css('background-color'),
+            info: $('.colors .bg-info').css('background-color'),
+            infoLight: $('.colors .bg-info-bright').css('background-color'),
+            success: $('.colors .bg-success').css('background-color'),
+            successLight: $('.colors .bg-success-bright').css('background-color'),
+            danger: $('.colors .bg-danger').css('background-color'),
+            dangerLight: $('.colors .bg-danger-bright').css('background-color'),
+            warning: $('.colors .bg-warning').css('background-color'),
+            warningLight: $('.colors .bg-warning-bright').css('background-color'),
+        };
+
+
+
+
+    </script>
+}
+

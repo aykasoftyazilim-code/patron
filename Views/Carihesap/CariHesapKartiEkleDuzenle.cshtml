@@ -1,0 +1,89 @@
+﻿@{
+    Layout = null;
+}
+<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal fade" id="myModal" role="dialog">
+    <div class="modal-dialog  modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <form id="form">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Cari Hesap Kartı Ekle / Düzenle</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Ünvan</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="UNVAN" name="UNVAN" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Cari Kod</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="CARI_KOD" name="CARI_KOD" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Cari Grubu 1</h5></div>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="CARI_GRUP_1" name="CARI_GRUP_1">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Cari Grubu 2</h5></div>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="CARI_GRUP_2" name="CARI_GRUP_2">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>VD</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="VD" name="VD" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>VD NO</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="VD_NO" name="VD_NO" /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Bakiye</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="BAKIYE" name="BAKIYE" disabled /></div>
+                                </div>
+
+
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">İptal</button>
+                                <button type="button" class="btn btn-primary" onclick="ekleGuncelle()">Kaydet</button>
+
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+
+    function ekleGuncelle() {
+        spinnerOn("Carihesap kartı kaydediliyor...<br>Lütfen Bekleyiniz..");
+        var $form = $("#form");
+        var newStok = { ...urunBilgiler, ...JSON.parse(getFormData($form)) };
+        console.log(newStok)
+        $.ajax({
+            url: '/Carihesap/EkleDuzenle/' + $.connection.hub.id,
+            type: "POST",
+            dataType: 'json',
+            data: newStok
+        });
+    }
+
+
+</script>
