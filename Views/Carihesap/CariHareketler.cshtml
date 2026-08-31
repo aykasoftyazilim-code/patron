@@ -1,0 +1,210 @@
+﻿<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal fade" id="cariHareketlerModal" role="dialog">
+    <div class="modal-dialog  modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+
+                    <h2 id="lblHareketlerUnvan">Eski Perakende Satışlar</h2>
+
+                    <link href="~/tema/vendors/dataTable/DataTables-1.10.20/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+                    <link href="~/tema/vendors/dataTable/Responsive-2.2.3/css/responsive.bootstrap.min.css" rel="stylesheet" />
+
+                    <div class="row">
+                        <div class="col-md-12">
+
+                            <div class="row">
+                                <div class="col-md-12">
+
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <!-- Required for Responsive -->
+                                                <!--<table class="table table-striped table-bordered" id="tblStudent">-->
+                                                <table class="table table-striped table-bordered nowrap" style="width:100%" id="tblHareketler">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Tarih</th>
+                                                            <th>Açıklama</th>
+                                                            <th>İşlem</th>
+                                                            <th>Borç</th>
+                                                            <th>Alacak</th>
+                                                            <th>İşlemler</th>
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+    <script>
+
+        function modalAc(urunAdi) {
+            $("#urunAdi").val(urunAdi);
+
+            $('#myModal').modal('show');
+        }
+    </script>
+    <script src="~/tema/vendors/dataTable/datatables.min.js"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+
+        $(document).ready(function () {
+        });
+
+
+
+    </script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        var returnfn;
+
+        function modalOK(cariID) {
+            $('#tblHareketler').DataTable().clear().destroy();
+            table = $('#tblHareketler')
+                .DataTable({
+                    "sAjaxSource": "/CariHesap/CariHareketlerGetData/" + $.connection.hub.id + "?cari_id=" + cariID,
+                    "bServerSide": true,
+                    "bProcessing": false,
+                    "bSearchable": true,
+                    "responsive": false,
+                    "searchDelay": "200",
+                    "order": [[0, 'asc']],
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        /* Add some extra data to the sender */
+                        aoData.push({ "name": "more_data", "value": "my_value" });
+                        $.getJSON(sSource, aoData, function (json) {
+                            /* Do whatever additional processing you want on the callback, then tell DataTables */
+
+                            returnfn = fnCallback
+
+                            // fnCallback(json)
+                        });
+                    },
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "data": "TARIH",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "TARIH"
+                        }, {
+                            "data": "ACIKLAMA",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "ACIKLAMA"
+                        },
+                        {
+                            "data": "ISLEM",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "ISLEM"
+                        },
+                        {
+                            "data": "BORC",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BORC"
+                        }, {
+                            "data": "ALACAK",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "ALACAK"
+                        },
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+
+                                return ('<button class="btn btn-info"  onclick="alert(\'Yapım Aşamasında\')">Detaylar</button>');
+                            }
+                        }
+                    ]
+                });
+
+            new $.fn.dataTable.Responsive(table, {
+                details: true
+            });
+        };
+
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                spinnerOff();
+                $('#myModal').modal('hide');
+                if (obj.status == 0) {
+                    swal({
+                        title: "İşlem Başarılı",
+                        text: obj.msg,
+                        icon: "success",
+                        button: "Tamam",
+                    });
+                    $('#modalTahsilat').modal('hide');
+                }
+                else if (obj.status == 1) {
+                    swal({
+                        title: "Dikkat",
+                        text: obj.msg,
+                        icon: "warning",
+                        button: "Tamam",
+                    });
+                }
+
+                $('#tblHareketler').DataTable().ajax.reload();
+            }
+            else if (obj.dataType == "carilist") {
+                returnfn(obj.data)
+            }
+            else if (obj.dataType == "carigruplist") {
+                console.log(obj);
+                select = document.getElementById("CARI_GRUP_1");
+                select1 = document.getElementById("CARI_GRUP_2");
+                obj.data.map(x => {
+
+                    {
+                        var opt = document.createElement('option');
+                        opt.value = x.GRUP_ADI;
+                        opt.innerHTML = x.GRUP_ADI;
+                        select.appendChild(opt);
+                    }
+                    {
+                        var opt = document.createElement('option');
+                        opt.value = x.GRUP_ADI;
+                        opt.innerHTML = x.GRUP_ADI;
+                        select1.appendChild(opt);
+                    }
+                })
+
+            }
+        }; 
+        function htmlEncode(value) {
+            var encodedValue = $('<div />').text(value).html();
+            return encodedValue;
+        }
+       
+    </script>
+
+
+
+
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+ 
+

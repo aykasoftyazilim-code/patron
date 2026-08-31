@@ -1,0 +1,131 @@
+﻿
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Aykasoft Web Portal</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="~/tema/assets/media/image/favicon.png" />
+
+    <!-- Plugin styles -->
+    <link rel="stylesheet" href="~/tema/vendors/bundle.css" type="text/css">
+
+    <!-- App styles -->
+    <link rel="stylesheet" href="~/tema/assets/css/app.min.css" type="text/css">
+
+</head>
+<body class="form-membership">
+
+    <!-- begin::preloader-->
+    <div class="preloader">
+        <div class="preloader-icon"></div>
+    </div>
+    <!-- end::preloader -->
+
+    <div class="form-wrapper">
+
+
+        <!-- logo -->
+        <div id="logo">
+            <img class="logo" src="~/tema/assets/media/image/logo.png" height="35" alt="image">
+            <img class="logo-dark" src="~/tema/assets/media/image/logo-dark.png" height="35" alt="image">
+        </div>
+        <!-- ./ logo -->
+
+        <h5>Aykasoft Web Portal Giriş</h5>
+
+        <!-- form -->
+        <form method="post" id="frm">
+
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="Müşteri Kodu" value="" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <input type="password" class="form-control" placeholder="Şifre" value="" id="password" name="password" required>
+            </div>
+            <div class="form-group d-flex justify-content-between">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" checked="" id="customCheck1">
+                    <label class="custom-control-label" for="customCheck1">Beni Hatırla</label>
+                </div>
+            </div>
+            <a href="#" style="color:white" class="btn btn-primary btn-block" onclick="getData(VeriType.Login, $.connection.hub.id, getFormData($('#frm')))">Giriş</a>
+            <hr>
+        </form>
+        <!-- ./ form -->
+
+
+
+    </div>
+
+    <!-- Plugin scripts -->
+    <script src="~/tema/vendors/bundle.js"></script>
+
+    <!-- App scripts -->
+    <script src="~/tema/assets/js/app.min.js"></script>
+    @{ if (!string.IsNullOrEmpty(ViewBag.hata))
+        {
+            {
+<script> toastr.error("@ViewBag.hata"); </script>
+ }
+} }
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+        var chat = $.connection.sqlhub;
+
+        String.prototype.splice = function (idx, rem, str) {
+            return this.slice(0, idx) + str + this.slice(idx + Math.abs(rem));
+        };
+
+        var result = "foo baz".splice(4, 0, "bar ");
+        $(function () {
+            chat.client.sendValueToWeb = function (message) {
+                var bayi = document.getElementById('username').value;
+
+
+                if (message == "null") {
+                    toastr.error("Kullanıcı Adı Veya Şifre Hatalı!...");
+                }
+                else {
+                    message = message.splice(message.length - 1, 0, ',"bayiKodu":"' + bayi + '"')
+                    $.ajax({
+                        type: "POST",
+                        url: "/account/login",
+                        contentType: "application/json; charset=utf-8",
+
+                        data: message,
+                        dataType: "json",
+                        success: function (x) {
+                            if (x === "OK") {
+                                toastr.success("Giriş Başarılı Lütfen Bekleyiniz...");
+                                window.location.href = "/home";
+                            }
+                            else
+                                toastr.error(x);
+                        },
+                        error: function (x) {
+
+                        }
+
+                    });
+                }
+
+
+            };
+            $.connection.hub.start().done(function () {
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

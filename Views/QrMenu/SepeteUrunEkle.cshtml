@@ -1,0 +1,65 @@
+﻿
+
+@{
+    Layout = null;
+}
+<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal" id="sepeteEkleModal" role="dialog">
+    <div class="modal-dialog  modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+
+                    <h2>Ürün Bilgileri</h2>
+                    <h4 id="lblUrunAdi"></h4>
+                    <center><img src="tema/assets/media/image/resimyok.jpg" id="sepetUrunResim" style="height:130px;" alt="image"></center>
+                    <br />
+                    <div class="form-group">
+                        <div class="col-md-12">
+                            <button type="button" class="btn btn-danger btn-uppercase" onclick="azalt()" id="btnAcikHesap">
+                                <i class="ti-minus mr-2"></i> Azalt
+                            </button>
+                            <a style="font-size:22px">Adet:</a>
+                            <a style="font-size:22px" id="lblAdet" disabled></a>
+                            <button type="button" class="btn btn-success btn-uppercase" onclick="arttir()">
+                                <i class="ti-plus mr-2"></i> Arttır
+                            </button>
+
+
+                        </div>
+                    </div>
+                    <br />
+                    <div id="ozellikler">
+
+                    </div>
+                    <h4 id="lblUrunToplam">0 TL</h4>
+                    <br />
+                    <br />
+                    <div class="col-12">
+                        <button type="button" class="btn btn-warning  btn-lg btn-block" onclick="sepeteEkle()">
+                            <i class="ti-plus mr-2"></i> Sepete Ekle
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function arttir() {
+        sonUrun.ADET++
+        sepeteEkleFiyatYaz()
+    }
+    function azalt() {
+        if (sonUrun.ADET > 1) sonUrun.ADET--
+        sepeteEkleFiyatYaz()
+    }
+    function sepeteEkleFiyatYaz() {
+        document.getElementById('lblAdet').innerHTML = sonUrun.ADET
+        document.getElementById('lblUrunToplam').innerHTML = "Toplam:" + (sonUrun.SATIS_FIYATI_1 * sonUrun.ADET) + " TL"
+    }
+</script>

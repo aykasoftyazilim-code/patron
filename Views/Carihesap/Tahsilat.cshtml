@@ -1,0 +1,83 @@
+﻿@{
+    Layout = null;
+}
+<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal fade" id="modalTahsilat" role="dialog">
+    <div class="modal-dialog  modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <form id="form">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Tahsilat</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Müşteri</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="musteriAdi" name="musteriAdi" disabled /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Bakiye</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="bakiye" name="bakiye" disabled /></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Tutar</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="double" id="Tutar" name="Tutar" /></div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-3"><h5>Açıklama</h5></div>
+                                    <div class="col-sm-9"><input class="form-control" type="text" replece="string" id="aciklama" name="aciklama" /></div>
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-12">
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-success btn-uppercase" onclick="odemeEkle('Nakit')" id="btnNakitOdeme">
+                                        <i class="ti-plus mr-2"></i> Nakit
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-info btn-uppercase" onclick="odemeEkle('Kredi Kartı')"  id="btnKKOdeme">
+                                        <i class="ti-credit-card mr-2"></i> Kredi Kartı
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-danger btn-uppercase" onclick="odemeEkle('AÇIK')" id="btnAcikHesap" >
+                                        <i class="ti-minus mr-2"></i> Açık Hesap
+                                    </button>
+                                </div>
+                            </div>
+
+
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+
+    function odemeEkle(odemeTuru) {
+        spinnerOn("Tahsilat kaydediliyor...<br>Lütfen Bekleyiniz..");
+        var $form = $("#form");
+         
+        var newStok = { OdemeTuru: odemeTuru, Tutar: $("#Tutar").val(), aciklama: $("#aciklama").val(), CariId: seciliCari.CARI_ID };
+        console.log(newStok)
+        getData(VeriType.Tahsilat, $.connection.hub.id, JSON.stringify(newStok))
+    
+    }
+
+
+</script>

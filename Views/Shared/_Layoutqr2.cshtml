@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge"> 
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+
+
+</head>
+<body class="horizontal-navigation">
+
+    
+    <!-- begin::main -->
+
+    @RenderBody()
+    <!-- end::main -->
+    <!-- Plugin scripts -->
+    <script src="~/tema/vendors/bundle.js"></script>
+
+    <!-- Prism -->
+    <script src="~/tema/vendors/prism/prism.js"></script>
+
+    <!-- App scripts -->
+    <script src="~/tema/assets/js/app.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    @RenderSection("scripts", required: false)
+    @section scripts {
+        <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+        <script src="~/signalr/hubs"></script>
+
+    }
+    <script>
+        var chat = $.connection.sqlhub;
+
+        chat.client.sendValueToWeb = function (message) {
+
+            sendValueToWeb(message);
+        };
+        $.connection.hub.start().done(function () {
+            singOK();
+        });
+    </script>
+</body>
+</html>

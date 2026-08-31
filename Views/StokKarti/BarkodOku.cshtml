@@ -1,0 +1,183 @@
+﻿
+@{
+    Layout = null;
+}
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+
+<script src="https://cdn.rawgit.com/serratus/quaggaJS/0420d5e0/dist/quagga.min.js"></script>
+<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal fade" id="camera" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div id="scanner-container" style="width: 100%; height: 100%;"></div>
+
+        </div>
+
+    </div>
+</div>
+
+
+
+
+<script src="https://cdn.rawgit.com/serratus/quaggaJS/0420d5e0/dist/quagga.min.js"></script>
+
+<button class="btn btn-default" type="button" data-toggle="modal" data-target="#livestream_scanner">
+    <i class="fa fa-barcode"></i>Barkod Oku
+</button>
+
+<div class="modal" id="livestream_scanner" style="width : 200px;" hidden>
+</div><!-- /.modal -->
+
+<script type="text/javascript" src="assets/js/libs/quagga.min.js"></script>
+<style>
+    #interactive.viewport {
+        position: relative;
+        width: 100%;
+        height: auto;
+        overflow: hidden;
+        text-align: center;
+    }
+
+        #interactive.viewport > canvas, #interactive.viewport > video {
+            max-width: 100%;
+            width: 100%;
+        }
+
+    canvas.drawing, canvas.drawingBuffer {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+</style>
+<script type="text/javascript">
+
+
+    $(function () {
+        // Create the QuaggaJS config object for the live stream
+        var liveStreamConfig = {
+            inputStream: {
+                type: "LiveStream",
+                target: document.querySelector('#scanner-container'),
+                constraints: {
+                    width: { min: 100 },
+                    height: { min: 100 },
+                    aspectRatio: { min: 1, max: 100 },
+                    facingMode: "environment" // or "user" for the front camera
+                }
+            },
+            locator: {
+                patchSize: "medium",
+                halfSample: true
+            },
+            numOfWorkers: (navigator.hardwareConcurrency ? navigator.hardwareConcurrency : 4),
+            decoder: {
+                readers: ["code_128_reader", "ean_reader", "ean_8_reader","code_39_reader"]
+            },
+            locate: true
+        };
+        // The fallback to the file API requires a different inputStream option.
+        // The rest is the same
+        var fileConfig = $.extend(
+            {},
+            liveStreamConfig,
+            {
+                inputStream: {
+                    size: 200
+                }
+            }
+        );
+        // Start the live stream scanner when the modal opens
+        $('#livestream_scanner').on('shown.bs.modal', function (e) {
+            Quagga.init(
+                liveStreamConfig,
+                function (err) {
+                    if (err) {
+                        $('#livestream_scanner .modal-body .error').html('<div class="alert alert-danger"><strong><i class="fa fa-exclamation-triangle"></i> ' + err.name + '</strong>: ' + err.message + '</div>');
+                        Quagga.stop();
+                        return;
+                    }
+                    Quagga.start();
+                    $('#camera').modal('show');
+                }
+            );
+        });
+
+        // Make sure, QuaggaJS draws frames an lines around possible
+        // barcodes on the live stream
+        Quagga.onProcessed(function (result) {
+            var drawingCtx = Quagga.canvas.ctx.overlay,
+                drawingCanvas = Quagga.canvas.dom.overlay;
+
+            if (result) {
+                if (result.boxes) {
+                    drawingCtx.clearRect(0, 0, parseInt(drawingCanvas.getAttribute("width")), parseInt(drawingCanvas.getAttribute("height")));
+                    result.boxes.filter(function (box) {
+                        return box !== result.box;
+                    }).forEach(function (box) {
+                        Quagga.ImageDebug.drawPath(box, { x: 0, y: 1 }, drawingCtx, { color: "green", lineWidth: 2 });
+                    });
+                }
+
+                if (result.box) {
+                    Quagga.ImageDebug.drawPath(result.box, { x: 0, y: 1 }, drawingCtx, { color: "#00F", lineWidth: 2 });
+                }
+
+                if (result.codeResult && result.codeResult.code) {
+                    Quagga.ImageDebug.drawPath(result.line, { x: 'x', y: 'y' }, drawingCtx, { color: 'red', lineWidth: 3 });
+                }
+            }
+        });
+
+        // Once a barcode had been read successfully, stop quagga and
+        // close the modal after a second to let the user notice where
+        // the barcode had actually been found.
+        Quagga.onDetected(function (result) {
+            var code = result.codeResult.code;
+                var countDecodedCodes = 0, err = 0;
+                $.each(result.codeResult.decodedCodes, function (id, error) {
+                    if (error.error != undefined) {
+                        countDecodedCodes++;
+                        err += parseFloat(error.error);
+                    }
+                });
+                if (err / countDecodedCodes < 0.1 && sanityCheck(code)) {
+                    barkodOkundu(result.codeResult.code)
+                    Quagga.stop();
+
+
+                    $('#camera').modal('hide');
+                    setTimeout(function () { $('#livestream_scanner').modal('hide'); }, 1000);
+                }
+           
+
+
+            if (result.codeResult.code&&false) {
+                console.log(result.codeResult)
+                if (result.codeResult.startInfo.error < 0.04) {
+                    barkodOkundu(result.codeResult.code)
+                    Quagga.stop();
+
+
+                    $('#camera').modal('hide');
+                    setTimeout(function () { $('#livestream_scanner').modal('hide'); }, 1000);
+                }
+                
+            }
+        });
+        function sanityCheck(s) {
+            return s.toUpperCase().match(/^[0-9A-Z\s\-\.\/]+$/);
+        }
+        $('#camera').on('hide.bs.modal', function () {
+            if (Quagga) {
+                Quagga.stop();
+            }
+
+        });
+
+
+
+    });
+</script>

@@ -1,0 +1,600 @@
+﻿
+@{
+    ViewBag.Title = "DepoGirisFisi";
+}
+
+<link href="~/tema/vendors/dataTable/DataTables-1.10.20/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+<link href="~/tema/vendors/dataTable/Responsive-2.2.3/css/responsive.bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    /* PERAKENDE SATIŞ - MOBİL APP STİLİ */
+    .satis-header-card {
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        border: none;
+        margin-bottom: 12px;
+    }
+    
+    .satis-header-card .card-body {
+        padding: 16px;
+    }
+    
+    .satis-header-card h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 4px;
+    }
+    
+    .satis-header-card p {
+        font-size: 12px;
+        color: #666;
+    }
+    
+    .toplam-tutar {
+        background: linear-gradient(135deg, #3699ff 0%, #187ada 100%);
+        color: white !important;
+        border-radius: 16px;
+        padding: 20px !important;
+    }
+    
+    .toplam-tutar h3 {
+        color: white !important;
+        font-size: 18px;
+    }
+    
+    .toplam-tutar p {
+        color: rgba(255,255,255,0.9) !important;
+    }
+    
+    /* ÖDEME BUTONLARI - MOBİL DOKUNMATİK */
+    .odeme-butonlari {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+    }
+    
+    .odeme-butonlari .btn {
+        flex: 1 1 calc(50% - 8px);
+        min-height: 52px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    
+    .odeme-butonlari .btn i {
+        font-size: 16px;
+    }
+    
+    /* BARKOD INPUT - MOBİL KEYBOARD DOSTU */
+    #txtBarkod {
+        border-radius: 12px;
+        padding: 16px;
+        font-size: 18px;
+        min-height: 52px;
+        border: 2px solid #e2e8f0;
+    }
+    
+    #txtBarkod:focus {
+        border-color: #3699ff;
+        box-shadow: 0 0 0 4px rgba(54, 153, 255, 0.15);
+    }
+    
+    /* MOBİLDE KARTLAR */
+    @@media (max-width: 991px) {
+        .col-md-4 {
+            margin-bottom: 12px;
+        }
+        
+        .satis-header-card {
+            margin-bottom: 10px;
+        }
+        
+        .odeme-butonlari .btn {
+            min-height: 56px;
+        }
+        
+        /* Tablo mobil görünümü */
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table th, .table td {
+            padding: 10px 8px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<div id="content">
+    @Html.Partial("~/Views/Carihesap/CariListForSelect.cshtml")
+    @Html.Partial("~/Views/PerakendeSatis/OdemeAl.cshtml")
+    @Html.Partial("~/Views/StokKarti/StokKartiEkleDuzenle.cshtml")
+</div>
+
+
+
+
+<div class="row">
+    <div class="col-md-4 order-md-first order-first">
+
+        <div class="card">
+            <div class="card-body text-center">
+
+                <h3>Müşteri</h3>
+                <p class="text-muted" id="lblMusteri">Perakende Günlük Satışlar</p>
+
+
+            </div>
+            <hr class="m-0">
+            <div class="card-body">
+                <div class="row text-center">
+
+
+                    <div class="col-6 text-info">
+                        <a href="#" class="btn btn-outline-primary" onclick="musteriSec();">
+                            <i class="mr-2" data-feather="edit-2"></i> Müşteri Seç
+                        </a>
+                    </div>
+                    <div class="col-6 text-danger">
+                        <span>Bakiye</span>
+                        <h4 class="font-weight-bold" id="lblBorc">0.00 TL</h4>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     
+    <div class="col-md-4">
+
+        <div class="card">
+            <div class="card-body text-center">
+                <h3>Hızlı Satış</h3>
+                <p class="text-muted">Aykasoft</p>
+                <div class="form-group">
+                </div>
+            </div>
+            <hr class="m-0">
+            <div class="card-body text-center">
+                <div class="form-group">
+                    <input type="text" onkeyup="txtBarkodChange(this)" class="form-control" id="txtBarkod" placeholder="Barkod..." list="exampleList">
+                    <datalist id="exampleList">
+                    </datalist>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 order-md-last order-first">
+
+        <div class="card">
+            <div class="card-body text-center">
+
+                <p id="lblUrunSayisi">Toplam Ürün Sayısı 0</p>
+                <br />
+                <br />
+                <hr class="m-0">
+                <br />
+                <h3 id="lblToplamTutar" class="font-weight-800">Toplam Tutar : 0.00TL</h3>
+
+                <br />
+            </div>
+
+
+        </div>
+    </div>
+
+
+</div>
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <!-- Required for Responsive -->
+                            <!--<table class="table table-striped table-bordered" id="tblStudent">-->
+                            <table class="table table-striped table-bordered nowrap" style="width:100%" id="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Ürün Adı</th>
+                                        <th>Barkod</th>
+                                        <th>Birim</th>
+                                        <th>S. Fiyatı</th>
+                                        <th>Miktar</th>
+                                        <th>Tutar</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="text-right odeme-butonlari">
+   
+    <button type="button" class="btn btn-warning btn-uppercase" onclick="temizle()">
+        <i class="ti-brush mr-2"></i> Temizle
+    </button>
+    <button type="button" class="btn btn-danger btn-uppercase" onclick="odemeEkleDuzenle('AÇIK',true)" id="btnAcikHesap1">
+        <i class="ti-minus mr-2"></i> Açık Hesap
+    </button>
+
+    <button type="button" class="btn btn-success btn-uppercase" onclick="odemeEkleDuzenle('Nakit',true)">
+        <i class="ti-money mr-2"></i> Nakit
+    </button>
+
+    <button type="button" class="btn btn-info btn-uppercase" onclick="odemeEkleDuzenle('Kredi Kartı',true)">
+        <i class="ti-credit-card mr-2"></i> Kredi Kartı
+    </button>
+
+    <button type="button" class="btn btn-secondary btn-uppercase" onclick="odemeAl()">
+        <i class="ti-agenda mr-2"></i> Parçalı
+    </button>
+</div>
+@section scripts{
+    <script>
+        function musteriSec() {
+            acikOdemeAcKapa(false)
+            $('#myModal').modal('show');
+            $('#tbl2').DataTable().ajax.reload();
+        }
+        function modalAc(urunAdi) {
+            $("#urunAdi").val(urunAdi);
+
+            $('#myModal').modal('show');
+        }
+        function acikOdemeAcKapa(ac) {
+            document.getElementById('btnAcikHesap').style.visibility = (ac ? 'visible' : 'hidden');
+            document.getElementById('btnAcikHesap1').style.visibility = (ac ? 'visible' : 'hidden');
+
+        }
+        function temizle() {
+
+            selectedMusteri = null;
+            table.clear().draw();
+            hesapla();
+
+        }
+        function txtBarkodChange(e) {
+            if (e.value.length > 3 && !Number.isNaN(e.value))
+                getData(VeriType.ComboUrunGetir, $.connection.hub.id, e.value)
+        }
+        $('#txtBarkod').on('change', function () {
+            var press = jQuery.Event("keypress");
+            press.ctrlKey = false;
+            press.which = 13;
+            $("#txtBarkod").trigger(press);
+        });
+        var odemeler = [];
+        function odemeAl() {
+            odemeler = [];
+            var tmplist = [];
+            var toplam = 0;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                tmplist.push(d);
+                toplam += d.MIKTAR * d.SATIS_FIYATI_1;
+            })
+            if (tmplist.length == 0) {
+                toastr.error("Lütfen Ürün Girişi Yapınız");
+            }
+            else {
+                odemeBilgileriYaz();
+                $('#odemeModal').modal('show');
+                document.getElementById("lblOdemeTutar").focus();
+            }
+
+        }
+        function odemeBilgileriYaz() {
+            var tmplist = [];
+            var toplam = 0;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                tmplist.push(d);
+                toplam += d.MIKTAR * d.SATIS_FIYATI_1;
+            })
+
+            var toplamOdenen = odemeler.reduce((a, b) => a + b.Tutar, 0)
+            console.log(toplamOdenen);
+            console.log(odemeler);
+            document.getElementById('lblToplamTutarOdeme').innerHTML = "Toplam Tutar: " + toplam + " TL";
+            document.getElementById('lblOdemeKalanTutar').value = "Kalan Tutar: " + (toplam - toplamOdenen) + " TL";
+            document.getElementById('lblOdemeTutar').value = "" + (toplam - toplamOdenen);
+            document.getElementById('lblOdemeOdenenTutar').value = "Ödenen Tutar: " + toplamOdenen + " TL";
+
+        }
+        function odemeEkleDuzenle(odemeTuru, tumu = false) {
+
+            var odemeTutari = document.getElementById("lblOdemeTutar").value;
+            if (tumu) {
+                var toplam = 0;
+                table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                    var d = this.data();
+                    toplam += d.MIKTAR * d.SATIS_FIYATI_1;
+                })
+                odemeTutari = toplam;
+            }
+            if (!isNaN(odemeTutari)) {
+                odemeTutari = parseFloat(odemeTutari);
+                var odeme = { OdemeTuru: odemeTuru, Tutar: odemeTutari, OdemeAdi: odemeTuru, KasayaIsle: odemeTuru != "AÇIK", CariId: 0 }
+                odemeler.push(odeme);
+            }
+
+            odemeBilgileriYaz();
+            if (tumu)
+                kaydet();
+        }
+        function kaydet() {
+
+            spinnerOn("Satış Kaydediliyor...<br>Lütfen Bekleyiniz..");
+
+            $('#odemeModal').modal('hide');
+            var list = [];
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                list.push(d);
+            })
+            genelVeri = { urunler: list, musteri: selectedMusteri, odemeler: odemeler }
+            getData(VeriType.PerakendeSatis, $.connection.hub.id, JSON.stringify(genelVeri))
+            document.getElementById("txtBarkod").focus();
+        }
+    </script>
+    <script src="~/tema/vendors/dataTable/datatables.min.js"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+
+        $(document).ready(function () {
+        });
+
+
+
+    </script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        var returnfn;
+        var returnfn2;
+
+        function singOK() {
+            table = $('#tbl')
+                .DataTable({
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "data": "URUN_ADI",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "URUN_ADI"
+                        },
+                        {
+                            "data": "BARKODU",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BARKODU"
+                        },
+                        {
+                            "data": "BIRIM",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BIRIM"
+                        },
+                        {
+                            "data": "SATIS_FIYATI_1",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "SATIS_FIYATI_1"
+                        }, {
+                            "data": "MIKTAR",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "MIKTAR"
+                        },
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+
+                                return (data.MIKTAR * data.SATIS_FIYATI_1);
+                            }
+                        },
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+                                return ('<button class="btn btn-danger" onclick="StokKartiEkleDuzenle(this)">Sil</button>');
+                            }
+                        }
+                    ]
+                });
+            new $.fn.dataTable.Responsive(table, {
+                details: true
+            });
+
+            table2 = $('#tbl2')
+                .DataTable({
+                    "sAjaxSource": "/Carihesap/GetData/" + $.connection.hub.id,
+                    "bServerSide": true,
+                    "bProcessing": false,
+                    "bSearchable": true,
+                    "responsive": false,
+                    "searchDelay": "200",
+                    "order": [[0, 'asc']],
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        /* Add some extra data to the sender */
+                        aoData.push({ "name": "more_data", "value": "my_value" });
+                        $.getJSON(sSource, aoData, function (json) {
+                            /* Do whatever additional processing you want on the callback, then tell DataTables */
+
+                            returnfn2 = fnCallback
+
+                            // fnCallback(json)
+                        });
+                    },
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "data": "UNVAN",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "UNVAN"
+                        },
+                        {
+                            "data": "BAKIYE",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BAKIYE"
+                        },
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+
+                                return ('<button class="btn btn-info"  onclick="cariSec(this)">Seç</button>');
+                            }
+                        }
+                    ]
+                });
+            new $.fn.dataTable.Responsive(table2, {
+                details: true
+            });
+        };
+        var selectedMusteri = null;
+        function cariSec(input) {
+
+            var row = input.parentNode.parentNode;
+            var table = $('#tbl2').DataTable();
+            var rowData = table.row(row).data();
+            selectedMusteri = rowData;
+            acikOdemeAcKapa(selectedMusteri ? true : false)
+            $('#myModal').modal('hide');
+
+            hesapla();
+        }
+        function StokKartiEkleDuzenle(input = null) {
+            var row = input.parentNode.parentNode;
+            table
+                .row(row)
+                .remove()
+                .draw();
+            document.getElementById("txtBarkod").focus();
+            hesapla();
+        }
+        function hesapla() {
+            acikOdemeAcKapa(selectedMusteri ? true : false)
+            var tutar = 0;
+            count = 0;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                tutar += d.MIKTAR * d.SATIS_FIYATI_1;
+                count++;
+            });
+            document.getElementById('lblUrunSayisi').innerHTML = "Toplam Ürün Sayısı: " + count
+            document.getElementById('lblToplamTutar').innerHTML = "TOPLAM TUTAR: " + tutar + ' TL'
+            document.getElementById('lblMusteri').innerHTML = selectedMusteri ? selectedMusteri.UNVAN : "Perakende Günlük Satışlar";
+            document.getElementById('lblBorc').innerHTML = selectedMusteri ? selectedMusteri.BAKIYE + " TL" : "0.00 TL";
+
+        }
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                $('#myModal').modal('hide');
+                if (obj.status == 0) {
+
+                    toastr.success(obj.msg);
+                    if(obj.msg=="Satış Başarıyla Kaydedildi")
+                        temizle();
+                    else if (obj.msg == "Stok Kartı Başarıyla Oluşturuldu")
+                        $('#modalStokKartiEkleDuzenle').modal('hide');
+                }
+                else if (obj.status == 1) {
+                    toastr.error(obj.msg);
+                    if (obj.msg == "Ürün Bulunamadı") {
+                        UrunBilgileriTemizle()
+                        document.getElementById("BARKODU").value = sonBarkod;
+                        document.getElementById("STOK_KODU").value = sonBarkod;
+                
+                        $('#modalStokKartiEkleDuzenle').modal('show');
+                        setTimeout(document.getElementById("URUN_ADI").focus(),2000)
+                        
+                    }
+                }
+                spinnerOff();
+              
+            }
+            else if (obj.dataType == "urun") {
+                var bulundu = false;
+                table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                    var d = this.data();
+                    if (d.STOK_ID == obj.data.STOK_ID) {
+                        d.MIKTAR += obj.data.MIKTAR; // update data source for the row
+                        this.invalidate(); // invalidate the data DataTables has cached for this row
+                        bulundu = true
+                    }
+
+                });
+                if (!bulundu)
+                    table.row.add(obj.data).draw(false);
+                hesapla();
+            }
+            else if (obj.dataType == "comboUrunler") {
+                $("#exampleList").empty();
+                const list = document.getElementById('exampleList');
+                console.log(obj)
+                obj.data.forEach(item => {
+                    console.log(item)
+                    let option = document.createElement('option');
+                    option.value = item.URUN_ADI;
+                    list.appendChild(option);
+                });
+            }
+            else if (obj.dataType == "carilist") {
+                returnfn2(obj.data)
+            }
+        };
+
+        $(document).ready(function () {
+            acikOdemeAcKapa(false)
+            document.getElementById("txtBarkod").focus();
+            var counter = 1;
+
+
+            // Automatically add a first row of data
+            $('#addRow').click();
+        
+
+        });
+        function barkodOkundu(value) {
+            getData(VeriType.urunGetirForSatis, $.connection.hub.id, value)
+            document.getElementById("txtBarkod").value = "";
+
+        }
+    </script>
+
+
+
+
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+
+}
+

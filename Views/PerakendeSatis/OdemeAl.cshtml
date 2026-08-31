@@ -1,0 +1,56 @@
+﻿
+
+@{
+    Layout = null;
+}
+<script src="~/Scripts/SqlScript.js"></script>
+<div class="modal fade" id="odemeModal" role="dialog">
+    <div class="modal-dialog  modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="card">
+                <div class="card-body">
+
+                    <h2>Ödeme Bilgileri</h2>
+                    <h4 id="lblToplamTutarOdeme">Toplam Tutar: 0.00 TL</h4>
+
+                    <div class="form-group">
+                        <a>Ödenen Tutar</a>
+                        <input style="text-align: right" type="text" class="form-control" id="lblOdemeTutar" placeholder="Tutar Giriniz.">
+                        <a>Kalan Tutar</a>
+                        <input style="text-align: right" type="text" class="form-control" id="lblOdemeKalanTutar" disabled>
+                        <a>Ödenen Tutar</a>
+                        <input style="text-align: right" type="text" class="form-control" id="lblOdemeOdenenTutar" disabled>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-success btn-uppercase" onclick="odemeEkleDuzenle('Nakit')">
+                                <i class="ti-plus mr-2"></i> Nakit
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-info btn-uppercase" onclick="odemeEkleDuzenle('Kredi Kartı')">
+                                <i class="ti-credit-card mr-2"></i> Kredi Kartı
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-danger btn-uppercase" onclick="odemeEkleDuzenle('AÇIK')" id="btnAcikHesap">
+                                <i class="ti-minus mr-2"></i> Açık Hesap
+                            </button>
+                        </div>
+                    </div>
+                    <br />
+                    <br />
+                    <div class="col-12" >
+                        <button type="button" class="btn btn-warning  btn-lg btn-block" onclick="kaydet()">
+                            <i class="ti-save mr-2"></i> Kaydet
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

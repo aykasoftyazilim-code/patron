@@ -1,0 +1,550 @@
+﻿
+@{
+    ViewBag.Title = "DepoGirisFisi";
+}
+
+<link href="~/tema/vendors/dataTable/DataTables-1.10.20/css/dataTables.bootstrap.min.css" rel="stylesheet" />
+<link href="~/tema/vendors/dataTable/Responsive-2.2.3/css/responsive.bootstrap.min.css" rel="stylesheet" />
+
+<div>
+    @Html.Partial("~/Views/Carihesap/CariListForSelect.cshtml")
+    @Html.Partial("~/Views/PerakendeSatis/OdemeAl.cshtml")
+    @Html.Partial("~/Views/stokkarti/stokkartiekleduzenle.cshtml")
+    @Html.Partial("~/Views/stokkarti/DepoKartlari.cshtml")
+
+</div>
+
+
+
+
+<div class="row">
+
+    <div class="col-md-4">
+
+        <div class="card-body">
+            <h2>Depo @(Request["giris"]==null ? "Giriş": "Çıkış") Fişi</h2>
+            <div class="form-group">
+                <input type="text" onkeyup="txtBarkodChange(this)" class="form-control" id="txtBarkod" placeholder="Barkod..." list="exampleList">
+                <datalist id="exampleList">
+                </datalist>
+            </div>
+        </div>
+        <hr class="m-0">
+        <div class="card-body">
+            <div class="row text-center">
+
+
+                <div class="col-12 text-info">
+                    <a href="#" class="btn btn-outline-primary" onclick="StokKartiEkleDuzenle();">
+                        <i class="mr-2" data-feather="edit-2"></i> Yeni Ürün Ekle
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+
+    </div>
+    <div class="col-md-4">
+
+        <div class="card">
+            <div class="card-body text-center">
+
+                <h3>Depo</h3>
+                <p class="text-muted" id="lblMusteri">Lütfen Depo Seçiniz!...</p>
+
+
+            </div>
+            <hr class="m-0">
+            <div class="card-body">
+                <div class="row text-center">
+
+
+                    <div class="col-12 text-info">
+                        <a href="#" class="btn btn-outline-primary" onclick="depoSecModal();">
+                            <i class="mr-2" data-feather="edit-2"></i> Depo Seç
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+<div class="row">
+    <div class="col-md-12">
+
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <!-- Required for Responsive -->
+                            <!--<table class="table table-striped table-bordered" id="tblStudent">-->
+                            <table class="table table-striped table-bordered nowrap" style="width:100%" id="tbl">
+                                <thead>
+                                    <tr>
+                                        <th>Miktar</th>
+                                        <th>Ürün Adı</th>
+                                        <th>Barkod</th>
+                                        <th>Birim</th>
+                                        <th>S. Fiyatı</th>
+                                        <th>Tutar</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="text-right">
+    <h4 id="lblToplamTutar" class="font-weight-800">Toplam Ürün Sayısı: 0</h4>
+
+
+    <button type="button" class="btn btn-success btn-uppercase" onclick="kaydet()">
+        <i class="ti-save mr-5"></i> Kaydet
+    </button>
+</div>
+@section scripts{
+    <script>
+        function musteriSec() {
+
+            $('#myModal').modal('show');
+            $('#tbl2').DataTable().ajax.reload();
+        }
+        function depoSecModal() {
+            $('#modalDepolar').modal('show');
+        }
+
+        function modalAc(urunAdi) {
+            $("#urunAdi").val(urunAdi);
+
+            $('#myModal').modal('show');
+        }
+
+        function temizle() {
+
+            selectedMusteri = null;
+            table.clear().draw();
+            hesapla();
+
+        }
+        var odemeler = [];
+        function odemeAl() {
+            odemeler = [];
+            var tmplist = [];
+            var toplam = 0;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                tmplist.push(d);
+                toplam += d.MIKTAR * d.SATIS_FIYATI_1;
+            })
+            if (tmplist.length == 0) {
+                toastr.error("Lütfen Ürün Girişi Yapınız");
+            }
+            else {
+
+                odemeBilgileriYaz();
+                $('#odemeModal').modal('show');
+                document.getElementById("lblOdemeTutar").focus();
+            }
+
+        }
+
+        function odemeBilgileriYaz() {
+            var tmplist = [];
+            var toplam = 0;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                tmplist.push(d);
+                toplam += d.MIKTAR * d.SATIS_FIYATI_1;
+            })
+
+            var toplamOdenen = odemeler.reduce((a, b) => a + b.Tutar, 0)
+            console.log(toplamOdenen);
+            console.log(odemeler);
+            document.getElementById('lblToplamTutarOdeme').innerHTML = "Toplam Tutar: " + toplam + " TL";
+            document.getElementById('lblOdemeKalanTutar').value = "Kalan Tutar: " + (toplam - toplamOdenen) + " TL";
+            document.getElementById('lblOdemeTutar').value = "" + (toplam - toplamOdenen);
+            document.getElementById('lblOdemeOdenenTutar').value = "Ödenen Tutar: " + toplamOdenen + " TL";
+
+        }
+        function StokKartiEkleDuzenle() {
+
+
+                UrunBilgileriTemizle();
+
+
+
+            $('#modalStokKartiEkleDuzenle').modal('show');
+        }
+        function odemeEkleDuzenle(odemeTuru, tumu = false) {
+
+            var odemeTutari = document.getElementById("lblOdemeTutar").value;
+            if (tumu) {
+                var toplam = 0;
+                table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                    var d = this.data();
+                    toplam += d.MIKTAR * d.SATIS_FIYATI_1;
+                })
+                odemeTutari = toplam;
+            }
+            if (!isNaN(odemeTutari)) {
+                odemeTutari = parseFloat(odemeTutari);
+                var odeme = { OdemeTuru: odemeTuru, Tutar: odemeTutari, OdemeAdi: odemeTuru, KasayaIsle: odemeTuru != "AÇIK", CariId: 0 }
+                odemeler.push(odeme);
+            }
+
+            odemeBilgileriYaz();
+            if (tumu)
+                kaydet();
+        }
+        function kaydet() {
+
+            spinnerOn("Depo Fişi Kaydediliyor...<br>Lütfen Bekleyiniz..");
+            $('#odemeModal').modal('hide');
+            var list = [];
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                list.push(d);
+            })
+            genelVeri = { urunler: list, depo: selectedMusteri }
+            getData(@(Request["giris"]==null ? "VeriType.DepoGirisFisi" : "VeriType.DepoCikisFisi"), $.connection.hub.id, JSON.stringify(genelVeri))
+            document.getElementById("txtBarkod").focus();
+        }
+    </script>
+    <script src="~/tema/vendors/dataTable/datatables.min.js"></script>
+    <script src="~/Scripts/SqlScript.js"></script>
+    <script src="~/Scripts/enums.js"></script>
+    <script>
+
+        $(document).ready(function () {
+        });
+
+
+
+    </script>
+    <script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        var returnfn;
+        var returnfn2;
+
+        function singOK() {
+            setTimeout(function () { getData(VeriType.StokGrupList, $.connection.hub.id, "") }, 500);
+            setTimeout(function () { getData(VeriType.DepoList, $.connection.hub.id, "") }, 500);
+
+            table = $('#tbl')
+                .DataTable({
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "width": "40px",
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+                                return ('<input  style="width: 50px;" onkeypress="handle(event)"  id="miktar' + data.STOK_ID + '" value="' + data.MIKTAR + '" onKeyUp="update(this,this.value)">');
+                            }
+                        },
+                        {
+                            "data": "URUN_ADI",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "URUN_ADI"
+                        },
+                        {
+                            "data": "BARKODU",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BARKODU"
+                        },
+                        {
+                            "data": "BIRIM",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BIRIM"
+                        },
+                        {
+                            "data": "SATIS_FIYATI_1",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "SATIS_FIYATI_1"
+                        }, 
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+
+                                return (data.MIKTAR * data.SATIS_FIYATI_1);
+                            }
+                        },
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+                                return ('<button class="btn btn-danger" onclick="SatirSil(this)">Sil</button>');
+                            }
+                        }
+                    ]
+                });
+            new $.fn.dataTable.Responsive(table, {
+                details: true
+            });
+
+            table2 = $('#tbl2')
+                .DataTable({
+                    "sAjaxSource": "/Carihesap/GetData/" + $.connection.hub.id,
+                    "bServerSide": true,
+                    "bProcessing": false,
+                    "bSearchable": true,
+                    "responsive": false,
+                    "searchDelay": "200",
+                    "order": [[0, 'asc']],
+                    "fnServerData": function (sSource, aoData, fnCallback) {
+                        /* Add some extra data to the sender */
+                        aoData.push({ "name": "more_data", "value": "my_value" });
+                        $.getJSON(sSource, aoData, function (json) {
+                            /* Do whatever additional processing you want on the callback, then tell DataTables */
+
+                            returnfn2 = fnCallback
+
+                            // fnCallback(json)
+                        });
+                    },
+                    "language": {
+
+                        "processing":
+                            '<i class="fa fa-spinner fa-spin fa-3x fa-fw" style="color:#2a2b2b;"></i><span class="sr-only">Loading...</span> '
+                    },
+                    "columns": [
+                        {
+                            "data": "UNVAN",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "UNVAN"
+                        },
+                        {
+                            "data": "BAKIYE",
+                            "autoWidth": true,
+                            "searchable": true,
+                            "name": "BAKIYE"
+                        },
+                        {
+                            "className": 'options',
+                            "data": null,
+                            "render": function (data, type, full, meta) {
+
+                                return ('<button class="btn btn-info"  onclick="cariSec(this)">Seç</button>');
+                            }
+                        }
+                    ]
+                });
+            new $.fn.dataTable.Responsive(table2, {
+                details: true
+            });
+        };
+        var selectedMusteri = null;
+        function cariSec(input) {
+
+            var row = input.parentNode.parentNode;
+            var table = $('#tbl2').DataTable();
+            var rowData = table.row(row).data();
+            selectedMusteri = rowData;
+            $('#myModal').modal('hide');
+
+            hesapla();
+        }
+        function handle(e) {
+            if (e.keyCode === 13) {
+                e.preventDefault(); // Ensure it is only this code that runs
+
+                document.getElementById("txtBarkod").focus();
+            }
+        }
+        function SatirSil(input = null) {
+            var row = input.parentNode.parentNode;
+            table
+                .row(row)
+                .remove()
+                .draw();
+            document.getElementById("txtBarkod").focus();
+            hesapla();
+        }
+        function update(input = null, adet = 1) {
+            adet = toDouble2(adet);
+
+            var row = input.parentNode.parentNode;
+            var skk = table.row(row).data();
+            if (isNaN(adet)) adet = skk.MIKTAR
+            console.log(adet)
+            var bulundu = false;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                if (d.STOK_ID == skk.STOK_ID) {
+                    d.MIKTAR = adet; // update data source for the row
+                    this.invalidate(); // invalidate the data DataTables has cached for this row
+                    bulundu = true
+                }
+
+            });
+
+            hesapla();
+            SetEnd(document.getElementById("miktar" + skk.STOK_ID)); 
+        }
+        
+        function selectText(idsi) {
+            const input = document.getElementById(idsi);
+            input.focus();
+            input.select();
+        }
+        function SetEnd(txt) {
+            if (txt.createTextRange) {
+                //IE
+                var FieldRange = txt.createTextRange();
+                FieldRange.moveStart('character', txt.value.length);
+                FieldRange.collapse();
+                FieldRange.select();
+            }
+            else {
+                //Firefox and Opera
+                txt.focus();
+                var length = txt.value.length;
+                txt.setSelectionRange(length, length);
+            }
+        }
+        function hesapla() {
+            var tutar = 0;
+            count = 0;
+            table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                var d = this.data();
+                tutar += d.MIKTAR * d.SATIS_FIYATI_1;
+                count++;
+            });
+            document.getElementById('lblToplamTutar').innerHTML = "Toplam Ürün Sayısı: " + count
+            document.getElementById('lblMusteri').innerHTML = selectedMusteri ? selectedMusteri.DEPO_ADI : "Lütfen Depo Seçiniz!...";
+
+        }
+        function sendValueToWeb(message) {
+
+            obj = JSON.parse(message);
+            if (obj.dataType == "msg") {
+                $('#myModal').modal('hide');
+                if (obj.status == 0) {
+                    $('#modalStokKartiEkleDuzenle').modal('hide');
+                    $('#txtBarkod').focus();
+
+                    toastr.success(obj.msg);
+                    if (obj.msg == "Depo Fişi Kaydedildi")
+                        temizle();
+                }
+                else if (obj.status == 1) {
+                    toastr.error(obj.msg);
+                }
+                spinnerOff();
+            }
+            else if (obj.dataType == "urun") {
+                var bulundu = false;
+                table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+                    var d = this.data();
+                    if (d.STOK_ID == obj.data.STOK_ID) {
+                        d.MIKTAR = parseFloat(obj.data.MIKTAR) + parseFloat(d.MIKTAR); // update data source for the row
+                        this.invalidate(); // invalidate the data DataTables has cached for this row
+                        bulundu = true
+                    }
+
+                });
+                if (!bulundu) {
+                    table.row.add(obj.data).draw(false);
+                   
+                }
+                    
+                hesapla(); 
+                setTimeout(() => selectText('miktar' + obj.data.STOK_ID),  1000);
+                
+                
+            }
+            else if (obj.dataType == "carilist") {
+                returnfn2(obj.data)
+            }
+            else if (obj.dataType == "comboUrunler") {
+                $("#exampleList").empty();
+                const list = document.getElementById('exampleList');
+                console.log(obj)
+                obj.data.forEach(item => {
+                    console.log(item)
+                    let option = document.createElement('option');
+                    option.value = item.URUN_ADI;
+                    list.appendChild(option);
+                });
+            }
+            else if (obj.dataType == "stokgruplist") {
+                StokGrupListAyarla(obj)
+            }
+            else if (obj.dataType == "depoList") {
+                depolar = obj.data
+                var divDepolar = document.getElementById('depolarList');
+                depolar.forEach(x => {
+                    if (depolar.indexOf(x) == 0) {
+                        depoSec(x.DEPO_ID)
+                        hesapla();
+                    }
+                    divDepolar.innerHTML += '<button class="btn btn-info"  onclick="depoSec(' + x.DEPO_ID + ')">' + x.DEPO_ADI + '</button>'
+                })
+            }
+
+        };
+        $('#txtBarkod').on('change', function () {
+            var press = jQuery.Event("keypress");
+            press.ctrlKey = false;
+            press.which = 13;
+            $("#txtBarkod").trigger(press);
+        });
+        function txtBarkodChange(e) {
+            if (e.value.length > 3 && !Number.isNaN(e.value))
+                getData(VeriType.ComboUrunGetir, $.connection.hub.id, e.value)
+        }
+
+        function depoSec(id) {
+            var depo = depolar.filter(x => x.DEPO_ID == id)[0];
+            $('#modalDepolar').modal('hide');
+            console.log(depo)
+            selectedMusteri = depo;
+            hesapla();
+        }
+        $(document).ready(function () {
+            document.getElementById("txtBarkod").focus();
+
+
+        });
+        function barkodOkundu(value) {
+            if ($('#modalStokKartiEkleDuzenle').hasClass('in')) {
+
+                $('#BARKODU').val(value)
+            }
+            else {
+                getData(VeriType.urunGetirForSatis, $.connection.hub.id, value)
+
+            }
+
+        }
+    </script>
+
+
+
+
+    <script src="~/tema/vendors/dataTable/dataTables.min.js"></script>
+
+}
+
